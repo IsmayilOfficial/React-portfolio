@@ -1,0 +1,237 @@
+export type TopicGroup =
+  | 'All'
+  | 'Hooks & State'
+  | 'Forms & Refs'
+  | 'Context & Reducer'
+  | 'Router & APIs';
+
+export interface PortfolioProject {
+  number: number;
+  slug: string;
+  title: string;
+  topic: string;
+  group: Exclude<TopicGroup, 'All'>;
+  summary: string;
+  concepts: string[];
+  requiresApiKey?: string;
+}
+
+export const TOPIC_GROUPS: TopicGroup[] = [
+  'All',
+  'Hooks & State',
+  'Forms & Refs',
+  'Context & Reducer',
+  'Router & APIs',
+];
+
+export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
+  {
+    number: 1,
+    slug: '1-birthday-reminder',
+    title: 'Birthday Reminder',
+    topic: 'useState',
+    group: 'Hooks & State',
+    summary: 'Manage and clear a list of upcoming birthday cards with state updates.',
+    concepts: ['useState', 'List rendering'],
+  },
+  {
+    number: 2,
+    slug: '2-tours',
+    title: 'Tours',
+    topic: 'useEffect & Conditional Rendering',
+    group: 'Hooks & State',
+    summary: 'Fetch travel packages with expandable descriptions and card removal.',
+    concepts: ['useEffect', 'Fetch API', 'Toggle'],
+  },
+  {
+    number: 3,
+    slug: '3-reviews',
+    title: 'Reviews',
+    topic: 'useEffect & Conditional Rendering',
+    group: 'Hooks & State',
+    summary: 'Cycle through customer testimonials sequentially or jump to a random entry.',
+    concepts: ['Index bounds', 'React Icons'],
+  },
+  {
+    number: 4,
+    slug: '4-accordion',
+    title: 'Questions',
+    topic: 'useEffect & Conditional Rendering',
+    group: 'Hooks & State',
+    summary: 'Expandable FAQ accordion panels with per-item disclosure state.',
+    concepts: ['Conditional rendering', 'Accordion'],
+  },
+  {
+    number: 5,
+    slug: '5-menu',
+    title: 'Menu',
+    topic: 'useEffect & Conditional Rendering',
+    group: 'Hooks & State',
+    summary: 'Dynamic category filtering over restaurant dishes with pricing and photos.',
+    concepts: ['Set categories', 'Filtering'],
+  },
+  {
+    number: 6,
+    slug: '6-tabs',
+    title: 'Tabs',
+    topic: 'useEffect & Conditional Rendering',
+    group: 'Hooks & State',
+    summary: 'Interactive experience switcher fetching developer role histories.',
+    concepts: ['Active tab state', 'Async fetch'],
+  },
+  {
+    number: 7,
+    slug: '7-slider',
+    title: 'Slider',
+    topic: 'useEffect & Conditional Rendering',
+    group: 'Hooks & State',
+    summary: 'Auto-advancing carousel with directional slide transitions and cleanup.',
+    concepts: ['Timers', 'Effect cleanup'],
+  },
+  {
+    number: 8,
+    slug: '8-lorem-ipsum',
+    title: 'Lorem Ipsum Generator',
+    topic: 'Forms',
+    group: 'Forms & Refs',
+    summary: 'Controlled numeric form generating clamped placeholder paragraphs.',
+    concepts: ['Controlled input', 'Array slicing'],
+  },
+  {
+    number: 9,
+    slug: '9-color-generator',
+    title: 'Color Shades Generator',
+    topic: 'Forms',
+    group: 'Forms & Refs',
+    summary: 'Generate tints and shades from any hex color with click-to-copy values.',
+    concepts: ['values.js', 'Clipboard API'],
+  },
+  {
+    number: 10,
+    slug: '10-grocery-bud',
+    title: 'Grocery Bud',
+    topic: 'Forms',
+    group: 'Forms & Refs',
+    summary: 'Full CRUD shopping list persisted in localStorage with inline editing and alerts.',
+    concepts: ['localStorage', 'CRUD', 'Alerts'],
+  },
+  {
+    number: 11,
+    slug: '11-navbar',
+    title: 'Navbar',
+    topic: 'useRef',
+    group: 'Forms & Refs',
+    summary: 'Responsive navigation drawer measuring dynamic link height via DOM refs.',
+    concepts: ['useRef', 'getBoundingClientRect'],
+  },
+  {
+    number: 12,
+    slug: '12-sidebar-modal',
+    title: 'Modal And Sidebar',
+    topic: 'useContext',
+    group: 'Context & Reducer',
+    summary: 'Global UI overlay controls powered by a custom React Context hook.',
+    concepts: ['createContext', 'Custom hook'],
+  },
+  {
+    number: 13,
+    slug: '13-stripe-submenus',
+    title: 'Stripe Submenus',
+    topic: 'useContext',
+    group: 'Context & Reducer',
+    summary: 'Coordinate-positioned hover submenus and responsive mobile drawer.',
+    concepts: ['Dynamic positioning', 'Context'],
+  },
+  {
+    number: 14,
+    slug: '14-cart',
+    title: 'Cart',
+    topic: 'useReducer & useContext',
+    group: 'Context & Reducer',
+    summary: 'Shopping bag reducer handling quantities, item removal, and live totals.',
+    concepts: ['useReducer', 'Action dispatch'],
+  },
+  {
+    number: 15,
+    slug: '15-cocktails',
+    title: 'Cocktails',
+    topic: 'React Router & useCallback',
+    group: 'Router & APIs',
+    summary: 'Searchable cocktail catalog with multi-page detail views via TheCocktailDB.',
+    concepts: ['React Router', 'useCallback'],
+  },
+  {
+    number: 16,
+    slug: '16-markdown-preview',
+    title: 'Markdown Preview',
+    topic: 'Additional Projects',
+    group: 'Forms & Refs',
+    summary: 'Live split-pane Markdown editor and formatted HTML preview.',
+    concepts: ['react-markdown', 'Live preview'],
+  },
+  {
+    number: 17,
+    slug: '17-random-person',
+    title: 'Random Person',
+    topic: 'Additional Projects',
+    group: 'Hooks & State',
+    summary: 'Fetch random user profiles and inspect contact attributes on hover.',
+    concepts: ['RandomUser API', 'Hover state'],
+  },
+  {
+    number: 18,
+    slug: '18-pagination',
+    title: 'Pagination',
+    topic: 'Additional Projects',
+    group: 'Router & APIs',
+    summary: 'Client-side pagination over GitHub follower records with page navigation.',
+    concepts: ['Pagination math', 'Custom useFetch'],
+  },
+  {
+    number: 19,
+    slug: '19-stock-photos',
+    title: 'Stock Photos',
+    topic: 'Additional Projects',
+    group: 'Router & APIs',
+    summary: 'Infinite-scroll photo gallery and search powered by Unsplash.',
+    concepts: ['Infinite scroll', 'Search API'],
+    requiresApiKey: 'REACT_APP_ACCESS_KEY',
+  },
+  {
+    number: 20,
+    slug: '20-dark-mode',
+    title: 'Dark Mode',
+    topic: 'Additional Projects',
+    group: 'Hooks & State',
+    summary: 'Theme switcher persisting light and dark CSS classes with formatted dates.',
+    concepts: ['Theme persistence', 'Moment.js'],
+  },
+  {
+    number: 21,
+    slug: '21-movie-db',
+    title: 'Movie DB',
+    topic: 'Additional Projects',
+    group: 'Router & APIs',
+    summary: 'Live movie search and detail view backed by OMDb and React Router.',
+    concepts: ['React Router', 'Custom useFetch'],
+    requiresApiKey: 'REACT_APP_MOVIE_API_KEY',
+  },
+  {
+    number: 22,
+    slug: '22-hacker-news',
+    title: 'Hacker News',
+    topic: 'Additional Projects',
+    group: 'Context & Reducer',
+    summary: 'Search Algolia Hacker News stories with pagination and story dismissal.',
+    concepts: ['useReducer', 'Algolia API'],
+  },
+  {
+    number: 23,
+    slug: '23-quiz',
+    title: 'Quiz',
+    topic: 'Additional Projects',
+    group: 'Context & Reducer',
+    summary: 'Configurable trivia quiz with live scoring and completion summary modal.',
+    concepts: ['Axios', 'OpenTDB API'],
+  },
+];

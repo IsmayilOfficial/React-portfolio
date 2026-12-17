@@ -10,6 +10,9 @@ const Movies = () => {
   if (isLoading) {
     return <div className='loading'></div>
   }
+  if (!Array.isArray(movies)) {
+    return null
+  }
   return (
     <section className='movies'>
       {movies.map((movie) => {

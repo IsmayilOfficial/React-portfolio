@@ -19,6 +19,9 @@ const SingleMovie = () => {
       </div>
     )
   }
+  if (!movie) {
+    return null
+  }
   const { Poster: poster, Title: title, Plot: plot, Year: year } = movie
   return (
     <section className='single-movie'>

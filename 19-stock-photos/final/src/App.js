@@ -11,8 +11,10 @@ function App() {
   const [photos, setPhotos] = useState([])
   const [page, setPage] = useState(0)
   const [query, setQuery] = useState('')
+  const [error, setError] = useState('')
   const fetchImages = async () => {
     setLoading(true)
+    setError('')
     let url
     const urlPage = `&page=${page}`
     const urlQuery = `&query=${query}`
@@ -24,18 +26,28 @@ function App() {
     try {
       const response = await fetch(url)
       const data = await response.json()
+      if (!response.ok || (data && data.errors)) {
+        setError(
+          Array.isArray(data?.errors)
+            ? data.errors.join(', ')
+            : 'Unsplash API key required (set REACT_APP_ACCESS_KEY)'
+        )
+        setLoading(false)
+        return
+      }
       setPhotos((oldPhotos) => {
         if (query && page === 1) {
-          return data.results
+          return Array.isArray(data?.results) ? data.results : []
         } else if (query) {
-          return [...oldPhotos, ...data.results]
+          return [...oldPhotos, ...(Array.isArray(data?.results) ? data.results : [])]
         } else {
-          return [...oldPhotos, ...data]
+          return [...oldPhotos, ...(Array.isArray(data) ? data : [])]
         }
       })
       setLoading(false)
     } catch (error) {
       console.log(error)
+      setError('Unable to load photos')
       setLoading(false)
     }
   }
@@ -79,6 +91,7 @@ function App() {
         </form>
       </section>
       <section className='photos'>
+        {error && <h3 className='loading'>{error}</h3>}
         <div className='photos-center'>
           {photos.map((image, index) => {
             return <Photo key={index} {...image} />

@@ -20,7 +20,8 @@ const useFetch = (urlParams) => {
       }
       setIsLoading(false)
     } catch (error) {
-      console.log(error)
+      setError({ show: true, msg: 'Unable to reach OMDb API.' })
+      setIsLoading(false)
     }
   }
 
