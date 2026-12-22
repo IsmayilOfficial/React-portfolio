@@ -210,6 +210,14 @@ def mock_random_person_api(page: Page, *, fail: bool = False) -> None:
     call_count = {"n": 0}
 
     def handler(route: Route) -> None:
+        parsed = urlparse(route.request.url)
+        if "/portraits/" in parsed.path:
+            route.fulfill(
+                status=200,
+                content_type="image/svg+xml",
+                body="<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'/>",
+            )
+            return
         if fail:
             _json_fulfill(route, {"error": "Service unavailable"}, status=503)
             return

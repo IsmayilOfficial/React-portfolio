@@ -1,5 +1,6 @@
 """Tests for Hooks & State apps (01, 02, 03, 04, 05, 06, 07, 17, 20)."""
 
+import re
 from playwright.sync_api import expect
 from tests.mocks import mock_random_person_api, mock_tabs_api, mock_tours_api
 from tests.pages.project_pages import (
@@ -121,12 +122,23 @@ def test_17_random_person_svg_hover_and_error(page, app_base_url: str) -> None:
     app = RandomPersonPage(pg, app_base_url)
     app.open()
 
-    expect(pg.locator(".user-value")).to_have_text("Aysel Mammadova")
+    expected_emails = {
+        "Aysel Mammadova": "aysel.mammadova@example.com",
+        "Kamran Aliyev": "kamran.aliyev@example.com",
+    }
+    expect(pg.locator(".user-value")).to_have_text(
+        re.compile(r"Aysel Mammadova|Kamran Aliyev")
+    )
+    initial_name = app.user_value()
+
     app.hover_field_icon("email")
-    expect(pg.locator(".user-value")).to_have_text("aysel.mammadova@example.com")
+    expect(pg.locator(".user-value")).to_have_text(expected_emails[initial_name])
 
     pg.get_by_role("button", name="random user").click()
-    expect(pg.locator(".user-value")).to_have_text("Kamran Aliyev")
+    next_name = (
+        "Kamran Aliyev" if initial_name == "Aysel Mammadova" else "Aysel Mammadova"
+    )
+    expect(pg.locator(".user-value")).to_have_text(next_name)
 
     pg.unroute("https://randomuser.me/api/**")
     mock_random_person_api(pg, fail=True)
