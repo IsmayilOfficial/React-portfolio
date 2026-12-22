@@ -1,4 +1,13 @@
-import { AUDIT_BUGS, BugSeverity, TEST_SUITE_REPORT } from '../data/qaAudit';
+import { AUDIT_BUGS, BugSeverity, TEST_SUITE_REPORT, TEST_METRICS_CHART_DATA, TestSuiteSummary } from '../data/qaAudit';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from 'recharts';
 
 const SEVERITY_STYLE: Record<BugSeverity, string> = {
   Critical: 'bg-red-50 text-red-700 border-red-200',
@@ -8,8 +17,8 @@ const SEVERITY_STYLE: Record<BugSeverity, string> = {
 };
 
 export function HowITestSection() {
-  const totalPassed = TEST_SUITE_REPORT.reduce((acc, item) => acc + item.passed, 0);
-  const totalChecks = TEST_SUITE_REPORT.reduce((acc, item) => acc + item.total, 0);
+  const totalPassed = TEST_SUITE_REPORT.reduce((acc: number, item: TestSuiteSummary) => acc + item.passed, 0);
+  const totalChecks = TEST_SUITE_REPORT.reduce((acc: number, item: TestSuiteSummary) => acc + item.total, 0);
 
   return (
     <section
@@ -69,6 +78,54 @@ export function HowITestSection() {
             <code className="text-xs">npm test</code>, <code className="text-xs">vite build</code>,
             and all 26 headless Chromium tests, archiving a self-contained HTML report.
           </p>
+        </div>
+      </div>
+
+      <div className="mt-10 rounded-xl border border-zinc-200 bg-white p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-100 pb-4">
+          <div>
+            <h3 className="text-lg font-semibold text-zinc-900">
+              Test Metrics &amp; Pass Rate Breakdown
+            </h3>
+            <p className="mt-1 text-xs text-zinc-500">
+              Verified test coverage and 100% pass rate across all 23 apps and test suites
+            </p>
+          </div>
+          <div className="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
+            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            30 / 30 Checks Passing (100%)
+          </div>
+        </div>
+
+        <div className="mt-6 h-72 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={TEST_METRICS_CHART_DATA}
+              margin={{ top: 10, right: 10, left: -20, bottom: 5 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" />
+              <XAxis
+                dataKey="suite"
+                tick={{ fontSize: 12, fill: '#71717a' }}
+                tickLine={false}
+              />
+              <YAxis
+                domain={[0, 10]}
+                tick={{ fontSize: 12, fill: '#71717a' }}
+                tickLine={false}
+              />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: '#ffffff',
+                  borderColor: '#e4e4e7',
+                  borderRadius: '0.5rem',
+                  fontSize: '12px',
+                }}
+                formatter={(value: any) => [`${value} tests passed`, 'Passed']}
+              />
+              <Bar dataKey="passed" fill="#2563eb" radius={[6, 6, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
         </div>
       </div>
 
@@ -151,7 +208,7 @@ export function HowITestSection() {
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">
-              {TEST_SUITE_REPORT.map((row) => (
+              {TEST_SUITE_REPORT.map((row: TestSuiteSummary) => (
                 <tr key={row.suite}>
                   <td className="py-2.5 pr-4 font-medium text-zinc-900">{row.suite}</td>
                   <td className="py-2.5 pr-4 font-mono-num text-xs text-zinc-500 whitespace-nowrap">

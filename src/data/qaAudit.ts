@@ -160,6 +160,15 @@ export const AUDIT_BUGS: AuditBug[] = [
   },
 ];
 
+export const TEST_METRICS_CHART_DATA = [
+  { suite: 'Unit Tests', passed: 4, total: 4, passRate: 100 },
+  { suite: 'Gallery Shell', passed: 3, total: 3, passRate: 100 },
+  { suite: 'Hooks & State', passed: 9, total: 9, passRate: 100 },
+  { suite: 'Forms & Refs', passed: 5, total: 5, passRate: 100 },
+  { suite: 'Context & Reducer', passed: 5, total: 5, passRate: 100 },
+  { suite: 'Router & APIs', passed: 4, total: 4, passRate: 100 },
+];
+
 export const TEST_SUITE_REPORT: TestSuiteSummary[] = [
   {
     suite: 'Catalog & Filtering Unit Tests',
@@ -204,3 +213,5 @@ export const TEST_SUITE_REPORT: TestSuiteSummary[] = [
     total: 4,
   },
 ];
+
+
