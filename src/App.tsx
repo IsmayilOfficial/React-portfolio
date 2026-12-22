@@ -1,14 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  PORTFOLIO_PROJECTS,
-  PortfolioProject,
-  TOPIC_GROUPS,
-  TopicGroup,
-} from './data/projects';
+import { PORTFOLIO_PROJECTS, PortfolioProject, TOPIC_GROUPS, TopicGroup } from './data/projects';
+import { QA_PROFILE } from './data/qaAudit';
 import { filterProjects, getAdjacentProject } from './utils/filterProjects';
 import { PortfolioHeader } from './components/PortfolioHeader';
 import { ProjectCard } from './components/ProjectCard';
 import { ProjectRunnerModal } from './components/ProjectRunnerModal';
+import { HowITestSection } from './components/HowITestSection';
 
 function getInitialProject(): PortfolioProject | null {
   if (typeof window === 'undefined') return null;
@@ -73,7 +70,7 @@ export function App() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-12">
         <section aria-labelledby="portfolio-heading" className="max-w-3xl">
           <p className="text-sm font-medium text-blue-600">
-            23 Interactive Applications
+            {QA_PROFILE.name} · {QA_PROFILE.role} ({QA_PROFILE.subtitle})
           </p>
           <h1
             id="portfolio-heading"
@@ -82,10 +79,9 @@ export function App() {
             React Projects Portfolio
           </h1>
           <p className="mt-4 text-base leading-relaxed text-zinc-600">
-            Explore twenty-three self-contained React applications spanning core
-            hooks, controlled forms, context reducers, client-side routing, and
-            external API integrations. Launch any project below to run its
-            original build live.
+            Twenty-three React applications audited for API resilience, empty and loading
+            states, accessibility, and mobile responsiveness—backed by a Python, Playwright,
+            and Pytest end-to-end test suite in CI.
           </p>
         </section>
 
@@ -178,12 +174,16 @@ export function App() {
             ))}
           </section>
         )}
+
+        <HowITestSection />
       </main>
 
       <footer className="border-t border-zinc-200 bg-white py-6">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 text-xs text-zinc-500">
-          <span>React Portfolio</span>
-          <span>23 Interactive Projects</span>
+          <span>
+            {QA_PROFILE.name} · {QA_PROFILE.role}
+          </span>
+          <span>23 Interactive Projects · 30 Automated Checks</span>
         </div>
       </footer>
 

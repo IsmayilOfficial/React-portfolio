@@ -1,4 +1,5 @@
 import { TopicGroup } from '../data/projects';
+import { QA_PROFILE } from '../data/qaAudit';
 
 interface PortfolioHeaderProps {
   activeGroup: TopicGroup;
@@ -21,17 +22,22 @@ export function PortfolioHeader({
 }: PortfolioHeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-8 px-6 py-4">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3.5">
         <a
           href="/"
-          className="text-lg font-bold tracking-tight text-zinc-900 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
+          className="flex flex-col whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
         >
-          React Portfolio
+          <span className="text-base font-bold tracking-tight text-zinc-900 sm:text-lg leading-tight">
+            {QA_PROFILE.name}
+          </span>
+          <span className="text-xs font-medium text-blue-600">
+            {QA_PROFILE.role}
+          </span>
         </a>
 
         <nav
           aria-label="Project categories"
-          className="hidden lg:flex items-center gap-6 text-sm font-medium"
+          className="hidden xl:flex items-center gap-5 text-sm font-medium"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeGroup === item.group;
@@ -50,13 +56,39 @@ export function PortfolioHeader({
               </button>
             );
           })}
+          <a
+            href="#how-i-test"
+            className="whitespace-nowrap shrink-0 border-b-2 border-transparent py-1 text-zinc-600 transition-colors hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-sm"
+          >
+            How I test
+          </a>
         </nav>
 
-        <div className="flex items-center shrink-0">
+        <div className="flex items-center gap-3 shrink-0">
+          <a
+            href="#how-i-test"
+            className="xl:hidden whitespace-nowrap text-xs font-medium text-zinc-700 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded sm:text-sm"
+          >
+            How I test
+          </a>
+          <a
+            href={QA_PROFILE.githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="whitespace-nowrap rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:px-3 sm:text-sm"
+          >
+            GitHub
+          </a>
+          <a
+            href={QA_PROFILE.contactHref}
+            className="whitespace-nowrap rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:px-3 sm:text-sm"
+          >
+            {QA_PROFILE.contactLabel}
+          </a>
           <button
             type="button"
             onClick={onLaunchFeatured}
-            className="whitespace-nowrap shrink-0 cursor-pointer rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+            className="hidden sm:inline-flex whitespace-nowrap shrink-0 cursor-pointer rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
           >
             Launch Showcase
           </button>
