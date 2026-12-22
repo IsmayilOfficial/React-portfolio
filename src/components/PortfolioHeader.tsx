@@ -22,15 +22,15 @@ export function PortfolioHeader({
 }: PortfolioHeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3.5">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:flex-nowrap sm:gap-4 sm:px-6 sm:py-3.5">
         <a
           href="/"
           className="flex flex-col whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
         >
-          <span className="text-base font-bold tracking-tight text-zinc-900 sm:text-lg leading-tight">
+          <span className="text-sm font-bold tracking-tight text-zinc-900 sm:text-lg leading-tight">
             {QA_PROFILE.name}
           </span>
-          <span className="text-xs font-medium text-blue-600">
+          <span className="text-[11px] font-medium text-blue-600 sm:text-xs">
             {QA_PROFILE.role}
           </span>
         </a>
@@ -64,7 +64,7 @@ export function PortfolioHeader({
           </a>
         </nav>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 sm:gap-3">
           <a
             href="#how-i-test"
             className="xl:hidden whitespace-nowrap text-xs font-medium text-zinc-700 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded sm:text-sm"
@@ -75,13 +75,13 @@ export function PortfolioHeader({
             href={QA_PROFILE.githubUrl}
             target="_blank"
             rel="noreferrer"
-            className="whitespace-nowrap rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:px-3 sm:text-sm"
+            className="whitespace-nowrap rounded-lg border border-zinc-200 bg-white px-2 py-1 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:px-3 sm:py-1.5 sm:text-sm"
           >
             GitHub
           </a>
           <a
             href={QA_PROFILE.contactHref}
-            className="whitespace-nowrap rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:px-3 sm:text-sm"
+            className="whitespace-nowrap rounded-lg border border-zinc-200 bg-white px-2 py-1 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:px-3 sm:py-1.5 sm:text-sm"
           >
             {QA_PROFILE.contactLabel}
           </a>
