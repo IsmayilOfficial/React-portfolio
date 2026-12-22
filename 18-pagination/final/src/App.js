@@ -2,16 +2,17 @@ import React, { useState, useEffect } from 'react'
 import { useFetch } from './useFetch'
 import Follower from './Follower'
 function App() {
-  const { loading, data } = useFetch()
+  const { loading, error, data } = useFetch()
   const [page, setPage] = useState(0)
   const [followers, setFollowers] = useState([])
 
   useEffect(() => {
     if (loading) return
-    setFollowers(data[page])
-  }, [loading, page])
+    setFollowers(data[page] || [])
+  }, [loading, page, data])
 
   const nextPage = () => {
+    if (data.length === 0) return
     setPage((oldPage) => {
       let nextPage = oldPage + 1
       if (nextPage > data.length - 1) {
@@ -21,6 +22,7 @@ function App() {
     })
   }
   const prevPage = () => {
+    if (data.length === 0) return
     setPage((oldPage) => {
       let prevPage = oldPage - 1
       if (prevPage < 0) {
@@ -41,12 +43,18 @@ function App() {
         <div className='underline'></div>
       </div>
       <section className='followers'>
-        <div className='container'>
-          {followers.map((follower) => {
-            return <Follower key={follower.id} {...follower} />
-          })}
-        </div>
-        {!loading && (
+        {error ? (
+          <p className='section-title'>{error}</p>
+        ) : !loading && followers.length === 0 ? (
+          <p className='section-title'>no followers found</p>
+        ) : (
+          <div className='container'>
+            {followers.map((follower) => {
+              return <Follower key={follower.id} {...follower} />
+            })}
+          </div>
+        )}
+        {!loading && !error && data.length > 0 && (
           <div className='btn-container'>
             <button className='prev-btn' onClick={prevPage}>
               prev

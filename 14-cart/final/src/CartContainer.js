@@ -3,7 +3,17 @@ import CartItem from './CartItem'
 import { useGlobalContext } from './context'
 
 const CartContainer = () => {
-  const { cart, total, clearCart } = useGlobalContext()
+  const { cart, total, clearCart, error } = useGlobalContext()
+  if (error) {
+    return (
+      <section className='cart'>
+        <header>
+          <h2>your bag</h2>
+          <h4 className='empty-cart'>{error}</h4>
+        </header>
+      </section>
+    )
+  }
   if (cart.length === 0) {
     return (
       <section className='cart'>

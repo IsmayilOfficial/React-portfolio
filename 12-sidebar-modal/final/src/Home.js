@@ -6,7 +6,11 @@ const Home = () => {
   const { openSidebar, openModal } = useGlobalContext();
   return (
     <main>
-      <button onClick={openSidebar} className='sidebar-toggle'>
+      <button
+        onClick={openSidebar}
+        className='sidebar-toggle'
+        aria-label='Open sidebar'
+      >
         <FaBars />
       </button>
       <button onClick={openModal} className='btn'>

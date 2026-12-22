@@ -9,6 +9,7 @@ const SearchForm = () => {
       <h2>search hacker news</h2>
       <input
         type='text'
+        aria-label='Search Hacker News'
         className='form-input'
         value={query}
         onChange={(e) => handleSearch(e.target.value)}

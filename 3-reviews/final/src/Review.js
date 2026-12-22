@@ -45,10 +45,18 @@ const Review = () => {
       <p className='job'>{job}</p>
       <p className='info'>{text}</p>
       <div className='button-container'>
-        <button className='prev-btn' onClick={prevPerson}>
+        <button
+          className='prev-btn'
+          aria-label='Previous review'
+          onClick={prevPerson}
+        >
           <FaChevronLeft />
         </button>
-        <button className='next-btn' onClick={nextPerson}>
+        <button
+          className='next-btn'
+          aria-label='Next review'
+          onClick={nextPerson}
+        >
           <FaChevronRight />
         </button>
       </div>

@@ -2,12 +2,16 @@ import React, { useState, useEffect } from 'react';
 import List from './List';
 import Alert from './Alert';
 const getLocalStorage = () => {
-  let list = localStorage.getItem('list');
-  if (list) {
-    return (list = JSON.parse(localStorage.getItem('list')));
-  } else {
+  try {
+    const list = localStorage.getItem('list');
+    if (list) {
+      const parsed = JSON.parse(list);
+      return Array.isArray(parsed) ? parsed : [];
+    }
+  } catch (err) {
     return [];
   }
+  return [];
 };
 function App() {
   const [name, setName] = useState('');
@@ -70,6 +74,7 @@ function App() {
         <div className='form-control'>
           <input
             type='text'
+            aria-label='Grocery item'
             className='grocery'
             placeholder='e.g. eggs'
             value={name}

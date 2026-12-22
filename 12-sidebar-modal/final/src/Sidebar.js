@@ -11,7 +11,11 @@ const Sidebar = () => {
     <aside className={`${isSidebarOpen ? 'sidebar show-sidebar' : 'sidebar'}`}>
       <div className='sidebar-header'>
         <img src={logo} className='logo' alt='coding addict' />
-        <button className='close-btn' onClick={closeSidebar}>
+        <button
+          className='close-btn'
+          aria-label='Close sidebar'
+          onClick={closeSidebar}
+        >
           <FaTimes />
         </button>
       </div>

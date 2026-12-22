@@ -9,6 +9,7 @@ function App() {
       <section className='markdown'>
         <textarea
           className='input'
+          aria-label='Markdown editor'
           value={markdown}
           onChange={(e) => setMarkdown(e.target.value)}
         ></textarea>

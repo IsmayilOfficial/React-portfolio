@@ -5,14 +5,28 @@ import { FaAngleDoubleRight } from 'react-icons/fa'
 const url = '/api/course-api/react-tabs-project'
 function App() {
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [jobs, setJobs] = useState([])
   const [value, setValue] = useState(0)
 
   const fetchJobs = async () => {
-    const reponse = await fetch(url)
-    const newJobs = await reponse.json()
-    setJobs(newJobs)
-    setLoading(false)
+    setLoading(true)
+    setError('')
+    try {
+      const response = await fetch(url)
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`)
+      }
+      const newJobs = await response.json()
+      if (!Array.isArray(newJobs)) {
+        throw new Error('Unexpected jobs payload')
+      }
+      setJobs(newJobs)
+    } catch (err) {
+      setError('Unable to load experience data.')
+    } finally {
+      setLoading(false)
+    }
   }
   useEffect(() => {
     fetchJobs()
@@ -24,7 +38,24 @@ function App() {
       </section>
     )
   }
-  const { company, dates, duties, title } = jobs[value]
+  if (error) {
+    return (
+      <section className="section loading">
+        <h1>{error}</h1>
+        <button type="button" className="btn" onClick={fetchJobs}>
+          try again
+        </button>
+      </section>
+    )
+  }
+  if (jobs.length === 0) {
+    return (
+      <section className="section loading">
+        <h1>no experience records available</h1>
+      </section>
+    )
+  }
+  const { company, dates, duties, title } = jobs[value] || jobs[0]
   return (
     <section className="section">
       <div className="title">

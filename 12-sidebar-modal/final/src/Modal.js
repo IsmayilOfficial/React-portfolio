@@ -11,7 +11,11 @@ const Modal = () => {
     >
       <div className='modal-container'>
         <h3>modal content</h3>
-        <button className='close-modal-btn' onClick={closeModal}>
+        <button
+          className='close-modal-btn'
+          aria-label='Close modal'
+          onClick={closeModal}
+        >
           <FaTimes></FaTimes>
         </button>
       </div>

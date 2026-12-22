@@ -6,13 +6,19 @@ const Buttons = () => {
 
   return (
     <div className='btn-container'>
-      <button disabled={isLoading} onClick={() => handlePage('dec')}>
+      <button
+        disabled={isLoading || nbPages === 0}
+        onClick={() => handlePage('dec')}
+      >
         prev
       </button>
       <p>
-        {page + 1} of {nbPages}
+        {nbPages === 0 ? 0 : page + 1} of {nbPages}
       </p>
-      <button disabled={isLoading} onClick={() => handlePage('inc')}>
+      <button
+        disabled={isLoading || nbPages === 0}
+        onClick={() => handlePage('inc')}
+      >
         next
       </button>
     </div>

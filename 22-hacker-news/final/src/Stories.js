@@ -3,10 +3,24 @@ import React from 'react'
 import { useGlobalContext } from './context'
 
 const Stories = () => {
-  const { isLoading, hits, removeStory } = useGlobalContext()
+  const { isLoading, error, hits, removeStory } = useGlobalContext()
 
   if (isLoading) {
     return <div className='loading'></div>
+  }
+  if (error) {
+    return (
+      <section className='stories'>
+        <p className='info'>{error}</p>
+      </section>
+    )
+  }
+  if (hits.length === 0) {
+    return (
+      <section className='stories'>
+        <p className='info'>No stories matched your search.</p>
+      </section>
+    )
   }
   return (
     <section className='stories'>

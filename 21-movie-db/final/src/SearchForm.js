@@ -6,7 +6,8 @@ const SearchForm = () => {
     <form className='search-form' onSubmit={(e) => e.preventDefault()}>
       <h2>search movies</h2>
       <input
-        type='text '
+        type='text'
+        aria-label='Search movies'
         className='form-input'
         value={query}
         onChange={(e) => setQuery(e.target.value)}

@@ -4,9 +4,16 @@ import Loading from './Loading'
 import { useGlobalContext } from '../context'
 
 export default function CocktailList() {
-  const { cocktails, loading } = useGlobalContext()
+  const { cocktails, loading, error } = useGlobalContext()
   if (loading) {
     return <Loading/>
+  }
+  if (error) {
+    return (
+      <h2 className='section-title'>
+        {error}
+      </h2>
+    )
   }
   if (cocktails.length < 1) {
     return (

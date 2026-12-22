@@ -48,10 +48,13 @@ const reducer = (state, action) => {
     return { ...state, total, amount }
   }
   if (action.type === 'LOADING') {
-    return { ...state, loading: true }
+    return { ...state, loading: true, error: '' }
   }
   if (action.type === 'DISPLAY_ITEMS') {
-    return { ...state, cart: action.payload, loading: false }
+    return { ...state, cart: action.payload, loading: false, error: '' }
+  }
+  if (action.type === 'ERROR') {
+    return { ...state, loading: false, error: action.payload }
   }
   if (action.type === 'TOGGLE_AMOUNT') {
     let tempCart = state.cart

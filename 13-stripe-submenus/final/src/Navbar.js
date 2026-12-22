@@ -22,23 +22,42 @@ const Navbar = () => {
       <div className='nav-center'>
         <div className='nav-header'>
           <img src={logo} className='nav-logo' alt='' />
-          <button className='btn toggle-btn' onClick={openSidebar}>
+          <button
+            className='btn toggle-btn'
+            aria-label='Open navigation'
+            onClick={openSidebar}
+          >
             <FaBars />
           </button>
         </div>
         <ul className='nav-links'>
           <li>
-            <button className='link-btn' onMouseOver={displaySubmenu}>
+            <button
+              className='link-btn'
+              onMouseOver={displaySubmenu}
+              onFocus={displaySubmenu}
+              onClick={displaySubmenu}
+            >
               products
             </button>
           </li>
           <li>
-            <button className='link-btn' onMouseOver={displaySubmenu}>
+            <button
+              className='link-btn'
+              onMouseOver={displaySubmenu}
+              onFocus={displaySubmenu}
+              onClick={displaySubmenu}
+            >
               developers
             </button>
           </li>
           <li>
-            <button className='link-btn' onMouseOver={displaySubmenu}>
+            <button
+              className='link-btn'
+              onMouseOver={displaySubmenu}
+              onFocus={displaySubmenu}
+              onClick={displaySubmenu}
+            >
               company
             </button>
           </li>

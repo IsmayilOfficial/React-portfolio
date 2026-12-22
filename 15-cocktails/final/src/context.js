@@ -6,15 +6,19 @@ const AppContext = React.createContext()
 
 const AppProvider = ({ children }) => {
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [searchTerm, setSearchTerm] = useState('a')
   const [cocktails, setCocktails] = useState([])
 
   const fetchDrinks = useCallback( async () => {
     setLoading(true)
+    setError('')
     try {
-      const response = await fetch(`${url}${searchTerm}`)
+      const response = await fetch(`${url}${encodeURIComponent(searchTerm)}`)
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`)
+      }
       const data = await response.json()
-      console.log(data);
       const { drinks } = data
       if (drinks) {
         const newCocktails = drinks.map((item) => {
@@ -39,8 +43,9 @@ const AppProvider = ({ children }) => {
         setCocktails([])
       }
       setLoading(false)
-    } catch (error) {
-      console.log(error)
+    } catch (err) {
+      setError('Unable to load cocktails. Please try again.')
+      setCocktails([])
       setLoading(false)
     }
   },[searchTerm])
@@ -49,7 +54,7 @@ const AppProvider = ({ children }) => {
   }, [searchTerm,fetchDrinks])
   return (
     <AppContext.Provider
-      value={{ loading, cocktails, searchTerm, setSearchTerm }}
+      value={{ loading, error, cocktails, searchTerm, setSearchTerm }}
     >
       {children}
     </AppContext.Provider>

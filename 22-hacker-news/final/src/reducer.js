@@ -4,18 +4,26 @@ import {
   REMOVE_STORY,
   HANDLE_PAGE,
   HANDLE_SEARCH,
+  SET_ERROR,
 } from './actions'
 
 const reducer = (state, action) => {
   switch (action.type) {
     case SET_LOADING:
-      return { ...state, isLoading: true }
+      return { ...state, isLoading: true, error: '' }
     case SET_STORIES:
       return {
         ...state,
         isLoading: false,
-        hits: action.payload.hits,
-        nbPages: action.payload.nbPages,
+        error: '',
+        hits: Array.isArray(action.payload.hits) ? action.payload.hits : [],
+        nbPages: Number(action.payload.nbPages) || 0,
+      }
+    case SET_ERROR:
+      return {
+        ...state,
+        isLoading: false,
+        error: action.payload,
       }
     case REMOVE_STORY:
       return {
@@ -25,6 +33,9 @@ const reducer = (state, action) => {
     case HANDLE_SEARCH:
       return { ...state, query: action.payload, page: 0 }
     case HANDLE_PAGE:
+      if (state.nbPages <= 0) {
+        return state
+      }
       if (action.payload === 'inc') {
         let nextPage = state.page + 1
         if (nextPage > state.nbPages - 1) {

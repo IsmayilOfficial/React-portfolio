@@ -12,6 +12,7 @@ const List = ({ items, removeItem, editItem }) => {
               <button
                 type='button'
                 className='edit-btn'
+                aria-label={`Edit ${title}`}
                 onClick={() => editItem(id)}
               >
                 <FaEdit />
@@ -19,6 +20,7 @@ const List = ({ items, removeItem, editItem }) => {
               <button
                 type='button'
                 className='delete-btn'
+                aria-label={`Delete ${title}`}
                 onClick={() => removeItem(id)}
               >
                 <FaTrash />

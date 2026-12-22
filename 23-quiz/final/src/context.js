@@ -31,20 +31,25 @@ const AppProvider = ({ children }) => {
   const fetchQuestions = async (url) => {
     setLoading(true)
     setWaiting(false)
-    const response = await axios(url).catch((err) => console.log(err))
-    if (response) {
-      const data = response.data.results
-      if (data.length > 0) {
+    setError(false)
+    try {
+      const response = await axios(url)
+      const data = response?.data?.results
+      if (Array.isArray(data) && data.length > 0) {
         setQuestions(data)
+        setIndex(0)
         setLoading(false)
         setWaiting(false)
         setError(false)
       } else {
+        setLoading(false)
         setWaiting(true)
         setError(true)
       }
-    } else {
+    } catch (err) {
+      setLoading(false)
       setWaiting(true)
+      setError(true)
     }
   }
 

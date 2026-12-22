@@ -7,6 +7,7 @@ const url = '/api/course-api/react-tours-project'
 
 function App() {
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [tours, setTours] = useState([])
 
   const removeTour = (id) => {
@@ -16,14 +17,21 @@ function App() {
 
   const fetchTours = async () => {
     setLoading(true)
+    setError('')
     try {
       const response = await fetch(url)
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`)
+      }
       const tours = await response.json()
+      if (!Array.isArray(tours)) {
+        throw new Error('Unexpected tours payload')
+      }
       setLoading(false)
       setTours(tours)
-    } catch (error) {
+    } catch (err) {
       setLoading(false)
-      console.log(error)
+      setError('Unable to load tours. Please try again.')
     }
   }
   useEffect(() => {
@@ -33,6 +41,18 @@ function App() {
     return (
       <main>
         <Loading />
+      </main>
+    )
+  }
+  if (error) {
+    return (
+      <main>
+        <div className='title'>
+          <h2>{error}</h2>
+          <button className='btn' onClick={() => fetchTours()}>
+            try again
+          </button>
+        </div>
       </main>
     )
   }

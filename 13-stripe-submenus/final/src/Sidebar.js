@@ -11,7 +11,11 @@ const Sidebar = () => {
       }`}
     >
       <aside className='sidebar'>
-        <button className='close-btn' onClick={closeSidebar}>
+        <button
+          className='close-btn'
+          aria-label='Close navigation'
+          onClick={closeSidebar}
+        >
           <FaTimes />
         </button>
         <div className='sidebar-links'>

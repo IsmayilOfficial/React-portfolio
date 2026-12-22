@@ -7,10 +7,11 @@ const url = '/api/course-api/react-useReducer-cart-project'
 const AppContext = React.createContext()
 
 const initialState = {
-  loading: false,
-  cart: cartItems,
+  loading: true,
+  cart: [],
   total: 0,
   amount: 0,
+  error: '',
 }
 
 const AppProvider = ({ children }) => {
@@ -30,9 +31,19 @@ const AppProvider = ({ children }) => {
   }
   const fetchData = async () => {
     dispatch({ type: 'LOADING' })
-    const response = await fetch(url)
-    const cart = await response.json()
-    dispatch({ type: 'DISPLAY_ITEMS', payload: cart })
+    try {
+      const response = await fetch(url)
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`)
+      }
+      const cart = await response.json()
+      if (!Array.isArray(cart)) {
+        throw new Error('Unexpected cart payload')
+      }
+      dispatch({ type: 'DISPLAY_ITEMS', payload: cart })
+    } catch (err) {
+      dispatch({ type: 'ERROR', payload: 'Unable to load cart items.' })
+    }
   }
   const toggleAmount = (id, type) => {
     dispatch({ type: 'TOGGLE_AMOUNT', payload: { id, type } })

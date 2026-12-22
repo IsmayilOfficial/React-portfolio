@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { FaSearch } from 'react-icons/fa'
 
 import Photo from './Photo'
@@ -10,14 +10,21 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [photos, setPhotos] = useState([])
   const [page, setPage] = useState(0)
+  const [searchTrigger, setSearchTrigger] = useState(0)
   const [query, setQuery] = useState('')
   const [error, setError] = useState('')
+  const loadingRef = useRef(false)
+
+  useEffect(() => {
+    loadingRef.current = loading
+  }, [loading])
+
   const fetchImages = async () => {
     setLoading(true)
     setError('')
     let url
     const urlPage = `&page=${page}`
-    const urlQuery = `&query=${query}`
+    const urlQuery = `&query=${encodeURIComponent(query)}`
     if (query) {
       url = `${searchUrl}${clientID}${urlPage}${urlQuery}`
     } else {
@@ -46,7 +53,6 @@ function App() {
       })
       setLoading(false)
     } catch (error) {
-      console.log(error)
       setError('Unable to load photos')
       setLoading(false)
     }
@@ -54,38 +60,45 @@ function App() {
   useEffect(() => {
     fetchImages()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page])
+  }, [page, searchTrigger])
 
   useEffect(() => {
-    const event = window.addEventListener('scroll', () => {
+    const handleScroll = () => {
       if (
-        (!loading && window.innerHeight + window.scrollY) >=
-        document.body.scrollHeight - 2
+        !loadingRef.current &&
+        window.innerHeight + window.scrollY >= document.body.scrollHeight - 2
       ) {
-        setPage((oldPage) => {
-          return oldPage + 1
-        })
+        setPage((oldPage) => oldPage + 1)
       }
-    })
-    return () => window.removeEventListener('scroll', event)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }
+    window.addEventListener('scroll', handleScroll)
+    return () => window.removeEventListener('scroll', handleScroll)
   }, [])
   const handleSubmit = (e) => {
     e.preventDefault()
-    setPage(1)
+    if (page === 1) {
+      setSearchTrigger((c) => c + 1)
+    } else {
+      setPage(1)
+    }
   }
   return (
     <main>
       <section className='search'>
-        <form className='search-form'>
+        <form className='search-form' onSubmit={handleSubmit}>
           <input
             type='text'
+            aria-label='Search photos'
             placeholder='search'
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className='form-input'
           />
-          <button type='submit' className='submit-btn' onClick={handleSubmit}>
+          <button
+            type='submit'
+            aria-label='Search'
+            className='submit-btn'
+          >
             <FaSearch />
           </button>
         </form>

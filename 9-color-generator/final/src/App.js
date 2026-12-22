@@ -13,9 +13,9 @@ function App() {
     try {
       let colors = new Values(color).all(10)
       setList(colors)
+      setError(false)
     } catch (error) {
       setError(true)
-      console.log(error)
     }
   }
 
@@ -26,10 +26,11 @@ function App() {
         <form onSubmit={handleSubmit}>
           <input
             type='text'
+            aria-label='Color hex value'
             value={color}
             onChange={(e) => setColor(e.target.value)}
             placeholder='#f15025'
-            className={`${error ? 'error' : null}`}
+            className={`${error ? 'error' : ''}`}
           />
           <button className='btn' type='submit'>
             submit

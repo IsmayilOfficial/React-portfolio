@@ -5,15 +5,20 @@ import { useParams, Link } from 'react-router-dom'
 export default function SingleCocktail() {
   const { id } = useParams()
   const [loading, setLoading] = React.useState(false)
+  const [error, setError] = React.useState('')
   const [cocktail, setCocktail] = React.useState(null)
 
   React.useEffect(() => {
     setLoading(true)
+    setError('')
     async function getCocktail() {
       try {
         const response = await fetch(
-          `https://www.thecocktaildb.com/api/json/v1/1/lookup.php?i=${id}`
+          `https://www.thecocktaildb.com/api/json/v1/1/lookup.php?i=${encodeURIComponent(id)}`
         )
+        if (!response.ok) {
+          throw new Error(`Request failed with status ${response.status}`)
+        }
         const data = await response.json()
         if (data.drinks) {
           const {
@@ -49,8 +54,8 @@ export default function SingleCocktail() {
         } else {
           setCocktail(null)
         }
-      } catch (error) {
-        console.log(error)
+      } catch (err) {
+        setError('Unable to load cocktail details.')
       }
       setLoading(false)
     }
@@ -58,6 +63,16 @@ export default function SingleCocktail() {
   }, [id])
   if (loading) {
     return <Loading/>
+  }
+  if (error) {
+    return (
+      <section className='section cocktail-section'>
+        <Link to='/' className='btn btn-primary'>
+          back home
+        </Link>
+        <h2 className='section-title'>{error}</h2>
+      </section>
+    )
   }
   if (!cocktail) {
     return <h2 className='section-title'>no cocktail to display</h2>
@@ -93,7 +108,7 @@ export default function SingleCocktail() {
               <span className='drink-data'>glass :</span> {glass}
             </p>
             <p>
-              <span className='drink-data'>instructons :</span> {instructions}
+              <span className='drink-data'>instructions :</span> {instructions}
             </p>
             <p>
               <span className='drink-data'>ingredients :</span>

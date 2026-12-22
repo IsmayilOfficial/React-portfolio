@@ -23,7 +23,12 @@ const Navbar = () => {
       <div className='nav-center'>
         <div className='nav-header'>
           <img src={logo} className='logo' alt='logo' />
-          <button className='nav-toggle' onClick={toggleLinks}>
+          <button
+            className='nav-toggle'
+            aria-label='Toggle navigation'
+            aria-expanded={showLinks}
+            onClick={toggleLinks}
+          >
             <FaBars />
           </button>
         </div>

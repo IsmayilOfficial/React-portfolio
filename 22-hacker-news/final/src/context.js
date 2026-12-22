@@ -6,6 +6,7 @@ import {
   REMOVE_STORY,
   HANDLE_PAGE,
   HANDLE_SEARCH,
+  SET_ERROR,
 } from './actions'
 import reducer from './reducer'
 
@@ -13,6 +14,7 @@ const API_ENDPOINT = 'https://hn.algolia.com/api/v1/search?'
 
 const initialState = {
   isLoading: true,
+  error: '',
   hits: [],
   query: 'react',
   page: 0,
@@ -28,13 +30,19 @@ const AppProvider = ({ children }) => {
     dispatch({ type: SET_LOADING })
     try {
       const response = await fetch(url)
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`)
+      }
       const data = await response.json()
       dispatch({
         type: SET_STORIES,
         payload: { hits: data.hits, nbPages: data.nbPages },
       })
     } catch (error) {
-      console.log(error)
+      dispatch({
+        type: SET_ERROR,
+        payload: 'Unable to load stories. Please try again.',
+      })
     }
   }
 
