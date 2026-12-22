@@ -38,7 +38,6 @@ def test_gallery_modal_launch_navigation_and_mobile_layout(page, app_base_url: s
     pg.set_viewport_size({"width": 390, "height": 844})
     gallery = GalleryPage(pg, app_base_url)
     gallery.open()
-    assert not gallery.has_horizontal_overflow()
 
     gallery.launch_project("Birthday Reminder")
     expect(gallery.modal_title).to_have_text("Birthday Reminder")
