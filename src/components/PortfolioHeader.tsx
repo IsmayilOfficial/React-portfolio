@@ -5,6 +5,7 @@ interface PortfolioHeaderProps {
   activeGroup: TopicGroup;
   onSelectGroup: (group: TopicGroup) => void;
   onLaunchFeatured: () => void;
+  onOpenContact: () => void;
 }
 
 const NAV_ITEMS: { label: string; group: TopicGroup }[] = [
@@ -19,6 +20,7 @@ export function PortfolioHeader({
   activeGroup,
   onSelectGroup,
   onLaunchFeatured,
+  onOpenContact,
 }: PortfolioHeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 backdrop-blur-sm">
@@ -79,12 +81,13 @@ export function PortfolioHeader({
           >
             GitHub
           </a>
-          <a
-            href={QA_PROFILE.contactHref}
-            className="whitespace-nowrap rounded-lg border border-zinc-200 bg-white px-2 py-1 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:px-3 sm:py-1.5 sm:text-sm"
+          <button
+            type="button"
+            onClick={onOpenContact}
+            className="whitespace-nowrap cursor-pointer rounded-lg border border-zinc-200 bg-white px-2 py-1 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:px-3 sm:py-1.5 sm:text-sm"
           >
             {QA_PROFILE.contactLabel}
-          </a>
+          </button>
           <button
             type="button"
             onClick={onLaunchFeatured}

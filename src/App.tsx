@@ -6,6 +6,7 @@ import { PortfolioHeader } from './components/PortfolioHeader';
 import { ProjectCard } from './components/ProjectCard';
 import { ProjectRunnerModal } from './components/ProjectRunnerModal';
 import { HowITestSection } from './components/HowITestSection';
+import { RecruiterContactModal } from './components/RecruiterContactModal';
 
 function getInitialProject(): PortfolioProject | null {
   if (typeof window === 'undefined') return null;
@@ -18,6 +19,7 @@ function getInitialProject(): PortfolioProject | null {
 export function App() {
   const [activeGroup, setActiveGroup] = useState<TopicGroup>('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [contactModalOpen, setContactModalOpen] = useState(false);
   const [selectedProject, setSelectedProject] =
     useState<PortfolioProject | null>(getInitialProject);
 
@@ -65,6 +67,7 @@ export function App() {
         activeGroup={activeGroup}
         onSelectGroup={handleHeaderGroupSelect}
         onLaunchFeatured={() => setSelectedProject(PORTFOLIO_PROJECTS[0])}
+        onOpenContact={() => setContactModalOpen(true)}
       />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-12">
@@ -191,6 +194,11 @@ export function App() {
         project={selectedProject}
         onClose={() => setSelectedProject(null)}
         onNavigate={handleNavigateModal}
+      />
+
+      <RecruiterContactModal
+        isOpen={contactModalOpen}
+        onClose={() => setContactModalOpen(false)}
       />
     </div>
   );
