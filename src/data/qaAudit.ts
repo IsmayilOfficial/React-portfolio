@@ -40,6 +40,9 @@ export const QA_PROFILE = {
   role: 'QA Engineer',
   subtitle: 'Manual + Automation · Baku',
   githubUrl: 'https://github.com/IsmayilOfficial/React-portfolio',
+  ciWorkflowUrl: 'https://github.com/IsmayilOfficial/React-portfolio/actions/workflows/ci.yml',
+  ciRunsApiUrl:
+    'https://api.github.com/repos/IsmayilOfficial/React-portfolio/actions/workflows/ci.yml/runs?per_page=1&status=completed',
   contactEmail: 'ismayil.tahmazov@example.com',
   contactHref: 'mailto:ismayil.tahmazov@example.com',
   contactLabel: 'Contact',
@@ -350,4 +353,11 @@ export function getBugsForSuite(suiteKey: TestSuiteKey): AuditBug[] {
   return AUDIT_BUGS.filter((bug) =>
     bug.appSlugs.some((slug) => suite.appSlugs.includes(slug))
   );
+}
+
+export function getTestSuiteTotals() {
+  const passed = TEST_SUITE_REPORT.reduce((acc, item) => acc + item.passed, 0);
+  const total = TEST_SUITE_REPORT.reduce((acc, item) => acc + item.total, 0);
+  const passRate = total > 0 ? Math.round((passed / total) * 100) : 0;
+  return { passed, total, passRate };
 }
