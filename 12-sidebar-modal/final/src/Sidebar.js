@@ -34,10 +34,17 @@ const Sidebar = () => {
       </ul>
       <ul className='social-icons'>
         {social.map((link) => {
-          const { id, url, icon } = link;
+          const { id, url, icon, label } = link;
           return (
             <li key={id}>
-              <a href={url}>{icon}</a>
+              <a
+                href={url}
+                aria-label={label}
+                target='_blank'
+                rel='noreferrer'
+              >
+                {icon}
+              </a>
             </li>
           );
         })}

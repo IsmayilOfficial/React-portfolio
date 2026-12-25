@@ -82,9 +82,10 @@ function App() {
           <p className='user-value'>{error || value}</p>
           <div className='values-list'>
             <button
-              className='icon'
+              className={`icon ${title === 'name' ? 'active' : ''}`}
               data-label='name'
               aria-label='Show name'
+              aria-pressed={title === 'name'}
               onMouseOver={handleValue}
               onFocus={handleValue}
               onClick={handleValue}
@@ -92,9 +93,10 @@ function App() {
               <FaUser />
             </button>
             <button
-              className='icon'
+              className={`icon ${title === 'email' ? 'active' : ''}`}
               data-label='email'
               aria-label='Show email'
+              aria-pressed={title === 'email'}
               onMouseOver={handleValue}
               onFocus={handleValue}
               onClick={handleValue}
@@ -102,9 +104,10 @@ function App() {
               <FaEnvelopeOpen />
             </button>
             <button
-              className='icon'
+              className={`icon ${title === 'age' ? 'active' : ''}`}
               data-label='age'
               aria-label='Show age'
+              aria-pressed={title === 'age'}
               onMouseOver={handleValue}
               onFocus={handleValue}
               onClick={handleValue}
@@ -112,9 +115,10 @@ function App() {
               <FaCalendarTimes />
             </button>
             <button
-              className='icon'
+              className={`icon ${title === 'street' ? 'active' : ''}`}
               data-label='street'
               aria-label='Show street'
+              aria-pressed={title === 'street'}
               onMouseOver={handleValue}
               onFocus={handleValue}
               onClick={handleValue}
@@ -122,9 +126,10 @@ function App() {
               <FaMap />
             </button>
             <button
-              className='icon'
+              className={`icon ${title === 'phone' ? 'active' : ''}`}
               data-label='phone'
               aria-label='Show phone'
+              aria-pressed={title === 'phone'}
               onMouseOver={handleValue}
               onFocus={handleValue}
               onClick={handleValue}
@@ -132,9 +137,10 @@ function App() {
               <FaPhone />
             </button>
             <button
-              className='icon'
+              className={`icon ${title === 'password' ? 'active' : ''}`}
               data-label='password'
               aria-label='Show password'
+              aria-pressed={title === 'password'}
               onMouseOver={handleValue}
               onFocus={handleValue}
               onClick={handleValue}

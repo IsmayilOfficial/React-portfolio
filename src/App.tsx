@@ -262,7 +262,7 @@ export function App() {
         <HowITestSection
           onLaunchProject={(slug) => {
             const match = PORTFOLIO_PROJECTS.find((p) => p.slug === slug);
-            if (match) handleLaunchProject(match, { openQaNotes: true });
+            if (match) handleLaunchProject(match);
           }}
         />
       </main>

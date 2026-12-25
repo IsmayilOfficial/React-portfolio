@@ -226,7 +226,7 @@ export function ProjectRunnerModal({
                 <button
                   type="button"
                   onClick={() => setQaNotesOpen(false)}
-                  aria-label="Close QA notes"
+                  aria-label="Dismiss drawer"
                   className="cursor-pointer rounded-md p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                 >
                   <FaTimes className="h-3.5 w-3.5" />
