@@ -178,7 +178,12 @@ export function App() {
           </section>
         )}
 
-        <HowITestSection />
+        <HowITestSection
+          onLaunchProject={(slug) => {
+            const match = PORTFOLIO_PROJECTS.find((p) => p.slug === slug);
+            if (match) setSelectedProject(match);
+          }}
+        />
       </main>
 
       <footer className="border-t border-zinc-200 bg-white py-6">

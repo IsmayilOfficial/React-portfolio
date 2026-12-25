@@ -1,13 +1,28 @@
-import { AUDIT_BUGS, BugSeverity, TEST_SUITE_REPORT, TEST_METRICS_CHART_DATA, TestSuiteSummary } from '../data/qaAudit';
+import { useMemo, useState } from 'react';
 import {
-  BarChart,
   Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
 } from 'recharts';
+import { FaExternalLinkAlt, FaSearch, FaTimes } from 'react-icons/fa';
+import {
+  AUDIT_BUGS,
+  BUG_SEVERITIES,
+  BugSeverity,
+  TEST_METRICS_CHART_DATA,
+  TEST_SUITE_REPORT,
+  TestSuiteKey,
+  TestSuiteSummary,
+} from '../data/qaAudit';
+
+interface HowITestSectionProps {
+  onLaunchProject?: (slug: string) => void;
+}
 
 const SEVERITY_STYLE: Record<BugSeverity, string> = {
   Critical: 'bg-red-50 text-red-700 border-red-200',
@@ -16,9 +31,119 @@ const SEVERITY_STYLE: Record<BugSeverity, string> = {
   Low: 'bg-zinc-100 text-zinc-700 border-zinc-200',
 };
 
-export function HowITestSection() {
-  const totalPassed = TEST_SUITE_REPORT.reduce((acc: number, item: TestSuiteSummary) => acc + item.passed, 0);
-  const totalChecks = TEST_SUITE_REPORT.reduce((acc: number, item: TestSuiteSummary) => acc + item.total, 0);
+const SEVERITY_DOT: Record<BugSeverity, string> = {
+  Critical: 'bg-red-500',
+  High: 'bg-amber-500',
+  Medium: 'bg-blue-500',
+  Low: 'bg-zinc-400',
+};
+
+interface ChartPoint {
+  key: TestSuiteKey;
+  suite: string;
+  fullSuite: string;
+  passed: number;
+  total: number;
+  passRate: number;
+  runner: string;
+  appCount: number;
+}
+
+function CustomChartTooltip({
+  active,
+  payload,
+}: {
+  active?: boolean;
+  payload?: Array<{ payload: ChartPoint }>;
+}) {
+  if (!active || !payload || payload.length === 0) return null;
+  const item = payload[0].payload;
+
+  return (
+    <div className="rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-xs shadow-lg">
+      <p className="font-semibold text-zinc-900">{item.fullSuite}</p>
+      <p className="mt-1 font-mono-num text-emerald-700">
+        {item.passed}/{item.total} passed ({item.passRate}%)
+      </p>
+      <p className="mt-0.5 text-zinc-500">{item.runner}</p>
+      <p className="mt-1 text-[11px] text-blue-600">
+        {item.appCount > 0
+          ? `Click bar to filter defects (${item.appCount} apps)`
+          : 'Click bar to highlight suite report'}
+      </p>
+    </div>
+  );
+}
+
+export function HowITestSection({ onLaunchProject }: HowITestSectionProps) {
+  const [selectedSuiteKey, setSelectedSuiteKey] = useState<TestSuiteKey | null>(null);
+  const [selectedSeverity, setSelectedSeverity] = useState<'All' | BugSeverity>('All');
+  const [bugSearch, setBugSearch] = useState('');
+
+  const totalPassed = TEST_SUITE_REPORT.reduce(
+    (acc: number, item: TestSuiteSummary) => acc + item.passed,
+    0
+  );
+  const totalChecks = TEST_SUITE_REPORT.reduce(
+    (acc: number, item: TestSuiteSummary) => acc + item.total,
+    0
+  );
+
+  const selectedSuite = useMemo(
+    () => TEST_SUITE_REPORT.find((item) => item.key === selectedSuiteKey) ?? null,
+    [selectedSuiteKey]
+  );
+
+  const severityCounts = useMemo(() => {
+    const counts: Record<BugSeverity, number> = {
+      Critical: 0,
+      High: 0,
+      Medium: 0,
+      Low: 0,
+    };
+    for (const bug of AUDIT_BUGS) {
+      counts[bug.severity] += 1;
+    }
+    return counts;
+  }, []);
+
+  const filteredBugs = useMemo(() => {
+    const query = bugSearch.trim().toLowerCase();
+    return AUDIT_BUGS.filter((bug) => {
+      if (selectedSeverity !== 'All' && bug.severity !== selectedSeverity) {
+        return false;
+      }
+      if (selectedSuite) {
+        if (selectedSuite.appSlugs.length === 0) {
+          return false;
+        }
+        const matchesSuiteApp = bug.appSlugs.some((slug) =>
+          selectedSuite.appSlugs.includes(slug)
+        );
+        if (!matchesSuiteApp) return false;
+      }
+      if (query) {
+        const haystack = `${bug.app} ${bug.stepsToReproduce} ${bug.expected} ${bug.actual} ${bug.severity}`.toLowerCase();
+        if (!haystack.includes(query)) return false;
+      }
+      return true;
+    });
+  }, [bugSearch, selectedSeverity, selectedSuite]);
+
+  const hasActiveFilters =
+    selectedSuiteKey !== null ||
+    selectedSeverity !== 'All' ||
+    bugSearch.trim().length > 0;
+
+  const handleBarSelect = (key: TestSuiteKey) => {
+    setSelectedSuiteKey((current) => (current === key ? null : key));
+  };
+
+  const handleResetFilters = () => {
+    setSelectedSuiteKey(null);
+    setSelectedSeverity('All');
+    setBugSearch('');
+  };
 
   return (
     <section
@@ -39,14 +164,16 @@ export function HowITestSection() {
         <p className="mt-3 text-sm leading-relaxed text-zinc-600 sm:text-base">
           Every application in this portfolio was audited both by reading its React state and
           effect code and by exercising live desktop, mobile (390px), and static production
-          builds. Below are the real defects found, fixed by severity, and covered with
-          deterministic Playwright + Pytest automation.
+          builds. Click any chart bar or severity filter below to drill into the real defects
+          found and fixed.
         </p>
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
         <div className="rounded-xl border border-zinc-200 bg-white p-5">
-          <p className="font-mono-num text-xs font-medium text-zinc-500">01 · Manual &amp; Exploratory Audit</p>
+          <p className="font-mono-num text-xs font-medium text-zinc-500">
+            01 · Manual &amp; Exploratory Audit
+          </p>
           <h3 className="mt-2 text-base font-semibold text-zinc-900">
             Static Build, Edge States &amp; A11y
           </h3>
@@ -57,7 +184,9 @@ export function HowITestSection() {
         </div>
 
         <div className="rounded-xl border border-zinc-200 bg-white p-5">
-          <p className="font-mono-num text-xs font-medium text-zinc-500">02 · Automated Test Architecture</p>
+          <p className="font-mono-num text-xs font-medium text-zinc-500">
+            02 · Automated Test Architecture
+          </p>
           <h3 className="mt-2 text-base font-semibold text-zinc-900">
             Python + Playwright + Pytest POM
           </h3>
@@ -69,7 +198,9 @@ export function HowITestSection() {
         </div>
 
         <div className="rounded-xl border border-zinc-200 bg-white p-5">
-          <p className="font-mono-num text-xs font-medium text-zinc-500">03 · CI Quality Gate</p>
+          <p className="font-mono-num text-xs font-medium text-zinc-500">
+            03 · CI Quality Gate
+          </p>
           <h3 className="mt-2 text-base font-semibold text-zinc-900">
             GitHub Actions + HTML Report
           </h3>
@@ -81,106 +212,329 @@ export function HowITestSection() {
         </div>
       </div>
 
-      <div className="mt-10 rounded-xl border border-zinc-200 bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-100 pb-4">
-          <div>
-            <h3 className="text-lg font-semibold text-zinc-900">
-              Test Metrics &amp; Pass Rate Breakdown
-            </h3>
-            <p className="mt-1 text-xs text-zinc-500">
-              Verified test coverage and 100% pass rate across all 23 apps and test suites
-            </p>
+      {/* Side-by-side Metrics Chart + Filterable Defect Table */}
+      <div className="mt-10 grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-start">
+        {/* Left Card: Interactive Recharts Breakdown */}
+        <div className="rounded-xl border border-zinc-200 bg-white p-5 sm:p-6 xl:col-span-5">
+          <div className="flex flex-wrap items-start justify-between gap-2 border-b border-zinc-100 pb-4">
+            <div>
+              <h3 className="text-base font-semibold text-zinc-900 sm:text-lg">
+                Test Coverage by Suite
+              </h3>
+              <p className="mt-1 text-xs text-zinc-500">
+                Click a bar to drill down into that suite&apos;s defects
+              </p>
+            </div>
+            <span className="font-mono-num rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+              {totalPassed}/{totalChecks} (100%)
+            </span>
           </div>
-          <div className="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            30 / 30 Checks Passing (100%)
-          </div>
-        </div>
 
-        <div className="mt-6 h-72 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart
-              data={TEST_METRICS_CHART_DATA}
-              margin={{ top: 10, right: 10, left: -20, bottom: 5 }}
+          <div className="mt-5 h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={TEST_METRICS_CHART_DATA}
+                margin={{ top: 8, right: 8, left: -24, bottom: 24 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" vertical={false} />
+                <XAxis
+                  dataKey="suite"
+                  tick={{ fontSize: 10.5, fill: '#52525b' }}
+                  tickLine={false}
+                  axisLine={{ stroke: '#e4e4e7' }}
+                  interval={0}
+                  angle={-24}
+                  textAnchor="end"
+                  height={56}
+                />
+                <YAxis
+                  domain={[0, 10]}
+                  allowDecimals={false}
+                  tick={{ fontSize: 11, fill: '#71717a' }}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <Tooltip
+                  cursor={{ fill: '#f4f4f5' }}
+                  content={<CustomChartTooltip />}
+                />
+                <Bar
+                  dataKey="passed"
+                  radius={[6, 6, 0, 0]}
+                  className="cursor-pointer"
+                  onClick={(barData) => {
+                    const key = (barData?.payload as ChartPoint | undefined)?.key;
+                    if (key) handleBarSelect(key);
+                  }}
+                >
+                  {TEST_METRICS_CHART_DATA.map((entry) => {
+                    const isSelected = selectedSuiteKey === entry.key;
+                    const fill =
+                      selectedSuiteKey === null || isSelected
+                        ? '#2563eb'
+                        : '#cbd5e1';
+                    return (
+                      <Cell
+                        key={entry.key}
+                        fill={fill}
+                        className="cursor-pointer transition-opacity hover:opacity-85"
+                      />
+                    );
+                  })}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Drill-down suite selector chips for keyboard / touch accessibility */}
+          <div
+            role="group"
+            aria-label="Filter defects by test suite"
+            className="mt-2 flex flex-wrap gap-1.5"
+          >
+            {TEST_SUITE_REPORT.map((suite) => {
+              const active = selectedSuiteKey === suite.key;
+              return (
+                <button
+                  key={suite.key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => handleBarSelect(suite.key)}
+                  className={`cursor-pointer rounded-md border px-2 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                    active
+                      ? 'border-blue-600 bg-blue-50 text-blue-700'
+                      : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-zinc-300 hover:text-zinc-900'
+                  }`}
+                >
+                  {suite.shortLabel}
+                </button>
+              );
+            })}
+          </div>
+
+          {selectedSuite ? (
+            <div
+              data-testid="suite-drilldown-panel"
+              className="mt-4 rounded-lg border border-blue-200 bg-blue-50/60 p-3.5 text-xs"
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" />
-              <XAxis
-                dataKey="suite"
-                tick={{ fontSize: 12, fill: '#71717a' }}
-                tickLine={false}
-              />
-              <YAxis
-                domain={[0, 10]}
-                tick={{ fontSize: 12, fill: '#71717a' }}
-                tickLine={false}
-              />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: '#ffffff',
-                  borderColor: '#e4e4e7',
-                  borderRadius: '0.5rem',
-                  fontSize: '12px',
-                }}
-                formatter={(value: any) => [`${value} tests passed`, 'Passed']}
-              />
-              <Bar dataKey="passed" fill="#2563eb" radius={[6, 6, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
-
-      <div className="mt-10">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="text-lg font-semibold text-zinc-900">
-            Defects Found &amp; Fixed ({AUDIT_BUGS.length} issues across 23 apps)
-          </h3>
-          <span className="text-xs text-zinc-500">
-            Ordered by severity · Verified on static dist/ &amp; dev server
-          </span>
-        </div>
-
-        <div className="mt-4 overflow-x-auto rounded-xl border border-zinc-200 bg-white">
-          <table className="w-full min-w-[760px] border-collapse text-left text-xs sm:text-sm">
-            <thead>
-              <tr className="border-b border-zinc-200 bg-zinc-50/80 text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                <th scope="col" className="px-4 py-3">App</th>
-                <th scope="col" className="px-4 py-3">Steps to Reproduce</th>
-                <th scope="col" className="px-4 py-3">Expected</th>
-                <th scope="col" className="px-4 py-3">Actual</th>
-                <th scope="col" className="px-4 py-3">Severity</th>
-                <th scope="col" className="px-4 py-3">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-100">
-              {AUDIT_BUGS.map((bug) => (
-                <tr key={bug.id} className="align-top hover:bg-zinc-50/60">
-                  <td className="px-4 py-3 font-mono-num font-medium whitespace-nowrap text-zinc-900">
-                    {bug.app}
-                  </td>
-                  <td className="px-4 py-3 text-zinc-600">{bug.stepsToReproduce}</td>
-                  <td className="px-4 py-3 text-zinc-600">{bug.expected}</td>
-                  <td className="px-4 py-3 text-zinc-700">{bug.actual}</td>
-                  <td className="px-4 py-3 whitespace-nowrap">
-                    <span
-                      className={`inline-block rounded border px-2 py-0.5 text-xs font-medium ${SEVERITY_STYLE[bug.severity]}`}
-                    >
-                      {bug.severity}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 whitespace-nowrap font-medium text-emerald-700">
-                    {bug.status}
-                  </td>
-                </tr>
+              <div className="flex items-start justify-between gap-2">
+                <p className="font-semibold text-zinc-900">{selectedSuite.suite}</p>
+                <button
+                  type="button"
+                  onClick={() => setSelectedSuiteKey(null)}
+                  aria-label="Clear suite filter"
+                  className="cursor-pointer text-zinc-500 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
+                >
+                  <FaTimes className="h-3 w-3" />
+                </button>
+              </div>
+              <p className="mt-1 font-mono-num text-[11px] text-blue-700">
+                {selectedSuite.testFile}
+              </p>
+              <p className="mt-1.5 leading-relaxed text-zinc-700">
+                {selectedSuite.scope}
+              </p>
+            </div>
+          ) : (
+            <div className="mt-4 grid grid-cols-2 gap-2 border-t border-zinc-100 pt-4 sm:grid-cols-4">
+              {BUG_SEVERITIES.map((sev) => (
+                <button
+                  key={sev}
+                  type="button"
+                  onClick={() =>
+                    setSelectedSeverity((cur) => (cur === sev ? 'All' : sev))
+                  }
+                  className="flex cursor-pointer items-center justify-between rounded-lg border border-zinc-200 bg-zinc-50/70 px-2.5 py-2 text-left text-xs transition-colors hover:border-zinc-300 hover:bg-zinc-100/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                >
+                  <span className="flex items-center gap-1.5 text-zinc-600">
+                    <span className={`h-2 w-2 rounded-full ${SEVERITY_DOT[sev]}`} />
+                    {sev}
+                  </span>
+                  <span className="font-mono-num font-semibold text-zinc-900">
+                    {severityCounts[sev]}
+                  </span>
+                </button>
               ))}
-            </tbody>
-          </table>
+            </div>
+          )}
+        </div>
+
+        {/* Right Card: Filterable Defects Table */}
+        <div className="rounded-xl border border-zinc-200 bg-white xl:col-span-7">
+          <div className="space-y-3 border-b border-zinc-200 p-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="text-base font-semibold text-zinc-900 sm:text-lg">
+                Defects Found &amp; Fixed
+              </h3>
+              <span
+                data-testid="bug-filter-count"
+                className="font-mono-num text-xs text-zinc-500"
+              >
+                {filteredBugs.length} of {AUDIT_BUGS.length} issues
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div
+                role="group"
+                aria-label="Filter defects by severity"
+                className="flex flex-wrap items-center gap-1.5"
+              >
+                {(['All', ...BUG_SEVERITIES] as const).map((sev) => {
+                  const active = selectedSeverity === sev;
+                  const count = sev === 'All' ? AUDIT_BUGS.length : severityCounts[sev];
+                  return (
+                    <button
+                      key={sev}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setSelectedSeverity(sev)}
+                      className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                        active
+                          ? 'border-zinc-900 bg-zinc-900 text-white'
+                          : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-900'
+                      }`}
+                    >
+                      {sev}{' '}
+                      <span
+                        className={`font-mono-num ml-0.5 ${
+                          active ? 'text-zinc-300' : 'text-zinc-400'
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="relative w-full sm:w-52">
+                <label htmlFor="bug-search" className="sr-only">
+                  Filter defects
+                </label>
+                <FaSearch
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3 top-1/2 h-3 w-3 -translate-y-1/2 text-zinc-400"
+                />
+                <input
+                  id="bug-search"
+                  type="search"
+                  value={bugSearch}
+                  onChange={(e) => setBugSearch(e.target.value)}
+                  placeholder="Filter app or bug..."
+                  className="w-full rounded-lg border border-zinc-200 bg-zinc-50/70 py-1.5 pl-8 pr-3 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+            </div>
+
+            {hasActiveFilters && (
+              <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                {selectedSuite && (
+                  <span className="inline-flex items-center gap-1.5 rounded border border-blue-200 bg-blue-50 px-2 py-0.5 text-blue-700">
+                    Suite: {selectedSuite.shortLabel}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSuiteKey(null)}
+                      aria-label="Remove suite filter"
+                      className="cursor-pointer hover:text-blue-950"
+                    >
+                      <FaTimes className="h-2.5 w-2.5" />
+                    </button>
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="cursor-pointer font-medium text-zinc-500 underline-offset-2 hover:text-zinc-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
+                >
+                  Reset filters
+                </button>
+              </div>
+            )}
+          </div>
+
+          {filteredBugs.length === 0 ? (
+            <div className="px-6 py-10 text-center">
+              <p className="text-sm font-medium text-zinc-900">
+                No defect rows match the current filter
+              </p>
+              <p className="mt-1 text-xs text-zinc-500">
+                {selectedSuite && selectedSuite.appSlugs.length === 0
+                  ? `${selectedSuite.shortLabel} checks the gallery shell and catalog utilities rather than individual app defects.`
+                  : 'Try clearing the search query or switching back to all severities.'}
+              </p>
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="mt-4 cursor-pointer rounded-lg bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              >
+                Show all {AUDIT_BUGS.length} defects
+              </button>
+            </div>
+          ) : (
+            <div className="max-h-[460px] overflow-auto">
+              <table className="w-full min-w-[520px] border-collapse text-left text-xs md:min-w-0">
+                <thead className="sticky top-0 z-10 bg-zinc-50/95 backdrop-blur-xs">
+                  <tr className="border-b border-zinc-200 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+                    <th scope="col" className="w-[104px] px-3.5 py-2.5">App</th>
+                    <th scope="col" className="px-3 py-2.5">Actual Defect</th>
+                    <th scope="col" className="w-[165px] px-3 py-2.5">Expected</th>
+                    <th scope="col" className="w-[88px] px-3.5 py-2.5 text-right">Severity</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-100">
+                  {filteredBugs.map((bug) => {
+                    const singleSlug = bug.appSlugs.length === 1 ? bug.appSlugs[0] : null;
+                    return (
+                      <tr key={bug.id} className="align-top hover:bg-zinc-50/70">
+                        <td className="px-3.5 py-3 font-mono-num">
+                          {singleSlug && onLaunchProject ? (
+                            <button
+                              type="button"
+                              onClick={() => onLaunchProject(singleSlug)}
+                              className="inline-flex cursor-pointer items-center gap-1 font-medium text-blue-600 hover:text-blue-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded text-left"
+                            >
+                              {bug.app}
+                              <FaExternalLinkAlt className="h-2.5 w-2.5 shrink-0 opacity-70" />
+                            </button>
+                          ) : (
+                            <span className="font-medium text-zinc-900">{bug.app}</span>
+                          )}
+                        </td>
+                        <td className="px-3 py-3 leading-relaxed text-zinc-700">
+                          <p>{bug.actual}</p>
+                          <p className="mt-1 text-[11px] leading-snug text-zinc-400">
+                            Repro: {bug.stepsToReproduce}
+                          </p>
+                        </td>
+                        <td className="px-3 py-3 leading-relaxed text-zinc-600">
+                          {bug.expected}
+                        </td>
+                        <td className="px-3.5 py-3 text-right whitespace-nowrap">
+                          <span
+                            className={`inline-block rounded border px-2 py-0.5 text-[11px] font-medium ${SEVERITY_STYLE[bug.severity]}`}
+                          >
+                            {bug.severity}
+                          </span>
+                          <p className="mt-1.5 text-[11px] font-medium text-emerald-700">
+                            {bug.status}
+                          </p>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </div>
 
-      <div className="mt-10 rounded-xl border border-zinc-200 bg-white p-6">
+      {/* Automated Test Report Card */}
+      <div className="mt-8 rounded-xl border border-zinc-200 bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-100 pb-4">
           <div>
-            <h3 className="text-lg font-semibold text-zinc-900">
+            <h3 className="text-base font-semibold text-zinc-900 sm:text-lg">
               Automated Test Report ({totalPassed} / {totalChecks} Passing)
             </h3>
             <p className="mt-1 text-xs text-zinc-500">
@@ -208,18 +562,27 @@ export function HowITestSection() {
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">
-              {TEST_SUITE_REPORT.map((row: TestSuiteSummary) => (
-                <tr key={row.suite}>
-                  <td className="py-2.5 pr-4 font-medium text-zinc-900">{row.suite}</td>
-                  <td className="py-2.5 pr-4 font-mono-num text-xs text-zinc-500 whitespace-nowrap">
-                    {row.runner}
-                  </td>
-                  <td className="py-2.5 pr-4 text-zinc-600">{row.scope}</td>
-                  <td className="py-2.5 text-right font-mono-num font-semibold text-emerald-700 whitespace-nowrap">
-                    {row.passed}/{row.total} passed
-                  </td>
-                </tr>
-              ))}
+              {TEST_SUITE_REPORT.map((row: TestSuiteSummary) => {
+                const isSelected = selectedSuiteKey === row.key;
+                return (
+                  <tr
+                    key={row.suite}
+                    onClick={() => handleBarSelect(row.key)}
+                    className={`cursor-pointer transition-colors ${
+                      isSelected ? 'bg-blue-50/70' : 'hover:bg-zinc-50'
+                    }`}
+                  >
+                    <td className="py-2.5 pr-4 font-medium text-zinc-900">{row.suite}</td>
+                    <td className="py-2.5 pr-4 font-mono-num text-xs text-zinc-500 whitespace-nowrap">
+                      {row.runner}
+                    </td>
+                    <td className="py-2.5 pr-4 text-zinc-600">{row.scope}</td>
+                    <td className="py-2.5 text-right font-mono-num font-semibold text-emerald-700 whitespace-nowrap">
+                      {row.passed}/{row.total} passed
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
