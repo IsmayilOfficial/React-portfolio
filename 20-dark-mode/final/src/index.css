@@ -1,25 +1,33 @@
-/*
-=============== 
-Global Styles
-===============
-*/
-
 :root {
-  --clr-bcg: #fff;
-  --clr-font: #282c35;
-  --clr-primary: #d23669;
+  --clr-bcg: #fafafa;
+  --clr-surface: #ffffff;
+  --clr-border: #e4e4e7;
+  --clr-font: #18181b;
+  --clr-muted: #52525b;
+  --clr-primary: #2563eb;
+  --clr-primary-hover: #1d4ed8;
 }
 
 .dark-theme {
-  --clr-bcg: #282c35;
-  --clr-font: #fff;
-  --clr-primary: #ffa7c4;
+  --clr-bcg: #09090b;
+  --clr-surface: #18181b;
+  --clr-border: #27272a;
+  --clr-font: #f4f4f5;
+  --clr-muted: #a1a1aa;
+  --clr-primary: #60a5fa;
+  --clr-primary-hover: #93c5fd;
 }
+
 .light-theme {
-  --clr-bcg: #fff;
-  --clr-font: #282c35;
-  --clr-primary: #d23669;
+  --clr-bcg: #fafafa;
+  --clr-surface: #ffffff;
+  --clr-border: #e4e4e7;
+  --clr-font: #18181b;
+  --clr-muted: #52525b;
+  --clr-primary: #2563eb;
+  --clr-primary-hover: #1d4ed8;
 }
+
 *,
 ::after,
 ::before {
@@ -27,68 +35,90 @@ Global Styles
   padding: 0;
   box-sizing: border-box;
 }
+
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
-    Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
   background: var(--clr-bcg);
   color: var(--clr-font);
-  line-height: 1.5;
-  font-size: 0.875rem;
-  transition: all 0.3s linear;
+  line-height: 1.6;
+  font-size: 0.95rem;
+  transition: background 0.25s ease, color 0.25s ease;
 }
 
-/*
-=============== 
-Navbar
-===============
-*/
 .nav-center {
   width: 90vw;
-  max-width: 600px;
+  max-width: 680px;
   margin: 0 auto;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 2rem 0;
+  padding: 2.25rem 0 1.75rem;
+  border-bottom: 1px solid var(--clr-border);
 }
+
 .nav-center h1 {
-  font-size: 2.5rem;
-  text-transform: capitalize;
-  letter-spacing: 2px;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 
 .articles {
-  padding: 5rem 0;
+  padding: 2.5rem 0 4rem;
   width: 90vw;
-  max-width: 600px;
+  max-width: 680px;
   margin: 0 auto;
+  display: grid;
+  gap: 1.25rem;
 }
+
 .post {
-  margin-bottom: 3rem;
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: 0.875rem;
+  padding: 1.5rem 1.75rem;
+  transition: border-color 0.2s ease, background 0.25s ease;
 }
+
 .post h2 {
   color: var(--clr-primary);
   text-transform: capitalize;
-  letter-spacing: 2px;
-  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
 }
+
 .post-info {
-  margin-bottom: 0.75rem;
-  font-style: italic;
+  margin-bottom: 0.65rem;
+  font-size: 0.8rem;
+  color: var(--clr-muted);
 }
+
 .post-info span {
-  margin-right: 0.5rem;
+  margin-right: 0.65rem;
+}
+
+.post p {
+  color: var(--clr-font);
+  opacity: 0.9;
 }
 
 .btn {
   background: var(--clr-primary);
-  color: var(--clr-bcg);
-  padding: 0.25rem 0.5rem;
-  border-radius: 5px;
-  border-color: transparent;
-  text-transform: capitalize;
-  transition: all 0.3s linear;
-  font-weight: bold;
-  letter-spacing: 2px;
+  color: #ffffff;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  border: none;
+  font-weight: 600;
+  font-size: 0.85rem;
   cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.dark-theme .btn {
+  color: #09090b;
+}
+
+.btn:hover {
+  background: var(--clr-primary-hover);
 }
