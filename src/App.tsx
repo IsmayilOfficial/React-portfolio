@@ -23,6 +23,7 @@ export function App() {
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const [selectedProject, setSelectedProject] =
     useState<PortfolioProject | null>(getInitialProject);
+  const [openQaNotesOnLaunch, setOpenQaNotesOnLaunch] = useState(false);
   const ciStatus = useCiStatus();
   const { passed: suitePassed, total: suiteTotal, passRate: suitePassRate } =
     getTestSuiteTotals();
@@ -69,12 +70,20 @@ export function App() {
     }
   };
 
+  const handleLaunchProject = (
+    project: PortfolioProject,
+    options?: { openQaNotes?: boolean }
+  ) => {
+    setOpenQaNotesOnLaunch(Boolean(options?.openQaNotes));
+    setSelectedProject(project);
+  };
+
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900 flex flex-col">
       <PortfolioHeader
         activeGroup={activeGroup}
         onSelectGroup={handleHeaderGroupSelect}
-        onLaunchFeatured={() => setSelectedProject(PORTFOLIO_PROJECTS[0])}
+        onLaunchFeatured={() => handleLaunchProject(PORTFOLIO_PROJECTS[0])}
         onOpenContact={() => setContactModalOpen(true)}
       />
 
@@ -244,7 +253,7 @@ export function App() {
               <ProjectCard
                 key={project.slug}
                 project={project}
-                onLaunch={setSelectedProject}
+                onLaunch={handleLaunchProject}
               />
             ))}
           </section>
@@ -253,7 +262,7 @@ export function App() {
         <HowITestSection
           onLaunchProject={(slug) => {
             const match = PORTFOLIO_PROJECTS.find((p) => p.slug === slug);
-            if (match) setSelectedProject(match);
+            if (match) handleLaunchProject(match, { openQaNotes: true });
           }}
         />
       </main>
@@ -287,7 +296,11 @@ export function App() {
 
       <ProjectRunnerModal
         project={selectedProject}
-        onClose={() => setSelectedProject(null)}
+        initialShowQaNotes={openQaNotesOnLaunch}
+        onClose={() => {
+          setSelectedProject(null);
+          setOpenQaNotesOnLaunch(false);
+        }}
         onNavigate={handleNavigateModal}
       />
 

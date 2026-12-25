@@ -6,6 +6,7 @@ import { formatProjectNumber } from '../utils/filterProjects';
 
 interface ProjectRunnerModalProps {
   project: PortfolioProject | null;
+  initialShowQaNotes?: boolean;
   onClose: () => void;
   onNavigate: (direction: 'prev' | 'next') => void;
 }
@@ -21,12 +22,21 @@ const SEVERITY_STYLE: Record<BugSeverity, string> = {
 
 export function ProjectRunnerModal({
   project,
+  initialShowQaNotes = false,
   onClose,
   onNavigate,
 }: ProjectRunnerModalProps) {
   const [reloadNonce, setReloadNonce] = useState(0);
   const [viewportMode, setViewportMode] = useState<ViewportMode>('desktop');
-  const [qaNotesOpen, setQaNotesOpen] = useState(false);
+  const [qaNotesOpen, setQaNotesOpen] = useState(initialShowQaNotes);
+
+  useEffect(() => {
+    if (project) {
+      setQaNotesOpen(initialShowQaNotes);
+    } else {
+      setQaNotesOpen(false);
+    }
+  }, [project?.slug, initialShowQaNotes]);
 
   useEffect(() => {
     if (!project) return;

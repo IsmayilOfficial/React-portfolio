@@ -4,7 +4,7 @@ import { formatProjectNumber } from '../utils/filterProjects';
 
 interface ProjectCardProps {
   project: PortfolioProject;
-  onLaunch: (project: PortfolioProject) => void;
+  onLaunch: (project: PortfolioProject, options?: { openQaNotes?: boolean }) => void;
 }
 
 const SEVERITY_RANK: Record<BugSeverity, number> = {
@@ -65,21 +65,25 @@ export function ProjectCard({ project, onLaunch }: ProjectCardProps) {
             </div>
 
             {appBugs.length > 0 && highestSeverity ? (
-              <span
+              <button
+                type="button"
                 data-testid={`card-qa-badge-${project.slug}`}
-                title={`${appBugs.length} ${appBugs.length === 1 ? 'defect' : 'defects'} found and fixed (highest: ${highestSeverity})`}
-                className={`font-mono-num shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-semibold ${BUG_BADGE_STYLE[highestSeverity]}`}
+                onClick={() => onLaunch(project, { openQaNotes: true })}
+                title={`Open QA Notes — ${appBugs.length} ${appBugs.length === 1 ? 'defect' : 'defects'} fixed (highest: ${highestSeverity})`}
+                className={`font-mono-num shrink-0 cursor-pointer rounded border px-1.5 py-0.5 text-[10px] font-semibold transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${BUG_BADGE_STYLE[highestSeverity]}`}
               >
                 {appBugs.length} {appBugs.length === 1 ? 'fix' : 'fixes'}
-              </span>
+              </button>
             ) : (
-              <span
+              <button
+                type="button"
                 data-testid={`card-qa-badge-${project.slug}`}
-                title="Verified in automated E2E suite with zero defects logged"
-                className="font-mono-num shrink-0 rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700"
+                onClick={() => onLaunch(project, { openQaNotes: true })}
+                title="Open QA Notes — verified in automated E2E suite"
+                className="font-mono-num shrink-0 cursor-pointer rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
               >
                 Verified
-              </span>
+              </button>
             )}
           </div>
 
