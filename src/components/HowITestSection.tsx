@@ -14,11 +14,16 @@ import {
   AUDIT_BUGS,
   BUG_SEVERITIES,
   BugSeverity,
+  getTestSuiteTotals,
+  QA_PROFILE,
   TEST_METRICS_CHART_DATA,
   TEST_SUITE_REPORT,
   TestSuiteKey,
   TestSuiteSummary,
 } from '../data/qaAudit';
+import { useCiStatus } from '../hooks/useCiStatus';
+
+type ChartMode = 'tests' | 'rate' | 'defects';
 
 interface HowITestSectionProps {
   onLaunchProject?: (slug: string) => void;
@@ -47,14 +52,34 @@ interface ChartPoint {
   passRate: number;
   runner: string;
   appCount: number;
+  Critical: number;
+  High: number;
+  Medium: number;
+  Low: number;
+  defectTotal: number;
 }
+
+const CHART_MODES: { key: ChartMode; label: string }[] = [
+  { key: 'tests', label: 'Tests' },
+  { key: 'rate', label: 'Pass %' },
+  { key: 'defects', label: 'Defects' },
+];
+
+const SEVERITY_FILL: Record<BugSeverity, string> = {
+  Critical: '#ef4444',
+  High: '#f59e0b',
+  Medium: '#3b82f6',
+  Low: '#a1a1aa',
+};
 
 function CustomChartTooltip({
   active,
   payload,
+  mode,
 }: {
   active?: boolean;
   payload?: Array<{ payload: ChartPoint }>;
+  mode: ChartMode;
 }) {
   if (!active || !payload || payload.length === 0) return null;
   const item = payload[0].payload;
@@ -62,9 +87,31 @@ function CustomChartTooltip({
   return (
     <div className="rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-xs shadow-lg">
       <p className="font-semibold text-zinc-900">{item.fullSuite}</p>
-      <p className="mt-1 font-mono-num text-emerald-700">
-        {item.passed}/{item.total} passed ({item.passRate}%)
-      </p>
+      {mode === 'defects' ? (
+        <div className="mt-1 space-y-0.5 font-mono-num text-[11px]">
+          <p className="font-semibold text-zinc-800">
+            {item.defectTotal} fixed {item.defectTotal === 1 ? 'defect' : 'defects'}
+          </p>
+          {BUG_SEVERITIES.map((sev) =>
+            item[sev] > 0 ? (
+              <p key={sev} className="flex items-center justify-between gap-4 text-zinc-600">
+                <span className="flex items-center gap-1.5">
+                  <span
+                    className="inline-block h-2 w-2 rounded-full"
+                    style={{ backgroundColor: SEVERITY_FILL[sev] }}
+                  />
+                  {sev}
+                </span>
+                <span>{item[sev]}</span>
+              </p>
+            ) : null
+          )}
+        </div>
+      ) : (
+        <p className="mt-1 font-mono-num text-emerald-700">
+          {item.passed}/{item.total} passed ({item.passRate}%)
+        </p>
+      )}
       <p className="mt-0.5 text-zinc-500">{item.runner}</p>
       <p className="mt-1 text-[11px] text-blue-600">
         {item.appCount > 0
@@ -76,23 +123,46 @@ function CustomChartTooltip({
 }
 
 export function HowITestSection({ onLaunchProject }: HowITestSectionProps) {
+  const [chartMode, setChartMode] = useState<ChartMode>('tests');
   const [selectedSuiteKey, setSelectedSuiteKey] = useState<TestSuiteKey | null>(null);
   const [selectedSeverity, setSelectedSeverity] = useState<'All' | BugSeverity>('All');
   const [bugSearch, setBugSearch] = useState('');
+  const ciStatus = useCiStatus();
 
-  const totalPassed = TEST_SUITE_REPORT.reduce(
-    (acc: number, item: TestSuiteSummary) => acc + item.passed,
-    0
-  );
-  const totalChecks = TEST_SUITE_REPORT.reduce(
-    (acc: number, item: TestSuiteSummary) => acc + item.total,
-    0
-  );
+  const { passed: totalPassed, total: totalChecks, passRate: totalPassRate } =
+    getTestSuiteTotals();
 
   const selectedSuite = useMemo(
     () => TEST_SUITE_REPORT.find((item) => item.key === selectedSuiteKey) ?? null,
     [selectedSuiteKey]
   );
+
+  const chartData = useMemo<ChartPoint[]>(() => {
+    const query = bugSearch.trim().toLowerCase();
+    return TEST_METRICS_CHART_DATA.map((entry) => {
+      const counts: Record<BugSeverity, number> = {
+        Critical: 0,
+        High: 0,
+        Medium: 0,
+        Low: 0,
+      };
+      for (const bug of AUDIT_BUGS) {
+        if (bug.suiteKey !== entry.key) continue;
+        if (selectedSeverity !== 'All' && bug.severity !== selectedSeverity) continue;
+        if (query) {
+          const haystack = `${bug.app} ${bug.stepsToReproduce} ${bug.expected} ${bug.actual} ${bug.severity}`.toLowerCase();
+          if (!haystack.includes(query)) continue;
+        }
+        counts[bug.severity] += 1;
+      }
+      const defectTotal = counts.Critical + counts.High + counts.Medium + counts.Low;
+      return {
+        ...entry,
+        ...counts,
+        defectTotal,
+      };
+    });
+  }, [bugSearch, selectedSeverity]);
 
   const severityCounts = useMemo(() => {
     const counts: Record<BugSeverity, number> = {
@@ -219,22 +289,51 @@ export function HowITestSection({ onLaunchProject }: HowITestSectionProps) {
           <div className="flex flex-wrap items-start justify-between gap-2 border-b border-zinc-100 pb-4">
             <div>
               <h3 className="text-base font-semibold text-zinc-900 sm:text-lg">
-                Test Coverage by Suite
+                Test Coverage Breakdown
               </h3>
               <p className="mt-1 text-xs text-zinc-500">
-                Click a bar to drill down into that suite&apos;s defects
+                {chartMode === 'defects'
+                  ? 'Fixed defects stacked by severity (synced with filters)'
+                  : chartMode === 'rate'
+                    ? 'Suite pass rates across all 23 apps and gallery checks'
+                    : 'Click any bar to drill down into that suite\'s defects'}
               </p>
             </div>
             <span className="font-mono-num rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-              {totalPassed}/{totalChecks} (100%)
+              {totalPassed}/{totalChecks} ({totalPassRate}%)
             </span>
           </div>
 
-          <div className="mt-5 h-64 w-full">
+          <div
+            role="group"
+            aria-label="Chart metric view"
+            className="mt-4 inline-flex rounded-lg bg-zinc-100 p-1"
+          >
+            {CHART_MODES.map((option) => {
+              const active = chartMode === option.key;
+              return (
+                <button
+                  key={option.key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setChartMode(option.key)}
+                  className={`cursor-pointer rounded-md px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                    active
+                      ? 'bg-white text-zinc-900 shadow-xs'
+                      : 'text-zinc-600 hover:text-zinc-900'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-3 h-64 w-full" data-testid="coverage-chart-container" data-chart-mode={chartMode}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
-                data={TEST_METRICS_CHART_DATA}
-                margin={{ top: 8, right: 8, left: -24, bottom: 24 }}
+                data={chartData}
+                margin={{ top: 8, right: 8, left: chartMode === 'rate' ? -14 : -24, bottom: 24 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" vertical={false} />
                 <XAxis
@@ -248,40 +347,72 @@ export function HowITestSection({ onLaunchProject }: HowITestSectionProps) {
                   height={56}
                 />
                 <YAxis
-                  domain={[0, 10]}
+                  domain={chartMode === 'rate' ? [0, 100] : chartMode === 'defects' ? [0, 'auto'] : [0, 10]}
                   allowDecimals={false}
+                  tickFormatter={(value) => (chartMode === 'rate' ? `${value}%` : String(value))}
                   tick={{ fontSize: 11, fill: '#71717a' }}
                   tickLine={false}
                   axisLine={false}
                 />
                 <Tooltip
                   cursor={{ fill: '#f4f4f5' }}
-                  content={<CustomChartTooltip />}
+                  content={<CustomChartTooltip mode={chartMode} />}
                 />
-                <Bar
-                  dataKey="passed"
-                  radius={[6, 6, 0, 0]}
-                  className="cursor-pointer"
-                  onClick={(barData) => {
-                    const key = (barData?.payload as ChartPoint | undefined)?.key;
-                    if (key) handleBarSelect(key);
-                  }}
-                >
-                  {TEST_METRICS_CHART_DATA.map((entry) => {
-                    const isSelected = selectedSuiteKey === entry.key;
-                    const fill =
-                      selectedSuiteKey === null || isSelected
-                        ? '#2563eb'
-                        : '#cbd5e1';
-                    return (
-                      <Cell
-                        key={entry.key}
-                        fill={fill}
-                        className="cursor-pointer transition-opacity hover:opacity-85"
-                      />
-                    );
-                  })}
-                </Bar>
+                {chartMode === 'defects' ? (
+                  BUG_SEVERITIES.map((sev, idx) => (
+                    <Bar
+                      key={sev}
+                      dataKey={sev}
+                      stackId="defects"
+                      fill={SEVERITY_FILL[sev]}
+                      radius={idx === BUG_SEVERITIES.length - 1 ? [4, 4, 0, 0] : [0, 0, 0, 0]}
+                      className="cursor-pointer"
+                      onClick={(barData) => {
+                        const key = (barData?.payload as ChartPoint | undefined)?.key;
+                        if (key) handleBarSelect(key);
+                      }}
+                    >
+                      {chartData.map((entry) => {
+                        const dimmed =
+                          selectedSuiteKey !== null && selectedSuiteKey !== entry.key;
+                        return (
+                          <Cell
+                            key={`${sev}-${entry.key}`}
+                            fill={SEVERITY_FILL[sev]}
+                            fillOpacity={dimmed ? 0.3 : 1}
+                            className="cursor-pointer transition-opacity hover:opacity-85"
+                          />
+                        );
+                      })}
+                    </Bar>
+                  ))
+                ) : (
+                  <Bar
+                    dataKey={chartMode === 'rate' ? 'passRate' : 'passed'}
+                    radius={[6, 6, 0, 0]}
+                    className="cursor-pointer"
+                    onClick={(barData) => {
+                      const key = (barData?.payload as ChartPoint | undefined)?.key;
+                      if (key) handleBarSelect(key);
+                    }}
+                  >
+                    {chartData.map((entry) => {
+                      const isSelected = selectedSuiteKey === entry.key;
+                      const activeColor = chartMode === 'rate' ? '#059669' : '#2563eb';
+                      const fill =
+                        selectedSuiteKey === null || isSelected
+                          ? activeColor
+                          : '#cbd5e1';
+                      return (
+                        <Cell
+                          key={entry.key}
+                          fill={fill}
+                          className="cursor-pointer transition-opacity hover:opacity-85"
+                        />
+                      );
+                    })}
+                  </Bar>
+                )}
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -534,21 +665,58 @@ export function HowITestSection({ onLaunchProject }: HowITestSectionProps) {
       <div className="mt-8 rounded-xl border border-zinc-200 bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-100 pb-4">
           <div>
-            <h3 className="text-base font-semibold text-zinc-900 sm:text-lg">
-              Automated Test Report ({totalPassed} / {totalChecks} Passing)
-            </h3>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h3 className="text-base font-semibold text-zinc-900 sm:text-lg">
+                Automated Test Report ({totalPassed} / {totalChecks} Local Verified)
+              </h3>
+              {ciStatus && (
+                <a
+                  href={ciStatus.htmlUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono-num text-[11px] font-semibold transition-colors ${
+                    ciStatus.conclusion === 'failure'
+                      ? 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100/70'
+                      : ciStatus.conclusion === 'success'
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100/70'
+                        : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100/70'
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      ciStatus.conclusion === 'failure'
+                        ? 'bg-red-500'
+                        : ciStatus.conclusion === 'success'
+                          ? 'bg-emerald-500'
+                          : 'bg-amber-500'
+                    }`}
+                  />
+                  CI #{ciStatus.runNumber}: {ciStatus.conclusion}
+                </a>
+              )}
+            </div>
             <p className="mt-1 text-xs text-zinc-500">
               Verified against production static build (dist/) with mocked external APIs
             </p>
           </div>
-          <a
-            href="/qa-report.html"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center rounded-lg bg-zinc-900 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-          >
-            Open HTML Test Report
-          </a>
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href={ciStatus?.htmlUrl ?? QA_PROFILE.ciWorkflowUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            >
+              GitHub Actions
+            </a>
+            <a
+              href="/qa-report.html"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center rounded-lg bg-zinc-900 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            >
+              Open HTML Test Report
+            </a>
+          </div>
         </div>
 
         <div className="mt-4 overflow-x-auto">

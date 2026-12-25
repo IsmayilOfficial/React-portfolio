@@ -1,19 +1,12 @@
-import { useEffect, useState } from 'react';
 import { TopicGroup } from '../data/projects';
 import { getTestSuiteTotals, QA_PROFILE } from '../data/qaAudit';
+import { useCiStatus } from '../hooks/useCiStatus';
 
 interface PortfolioHeaderProps {
   activeGroup: TopicGroup;
   onSelectGroup: (group: TopicGroup) => void;
   onLaunchFeatured: () => void;
   onOpenContact: () => void;
-}
-
-interface CiRunStatus {
-  conclusion: 'success' | 'failure' | 'cancelled' | 'other';
-  htmlUrl: string;
-  runNumber: number;
-  updatedAt: string;
 }
 
 const NAV_ITEMS: { label: string; group: TopicGroup }[] = [
@@ -30,49 +23,8 @@ export function PortfolioHeader({
   onLaunchFeatured,
   onOpenContact,
 }: PortfolioHeaderProps) {
-  const [ciStatus, setCiStatus] = useState<CiRunStatus | null>(null);
+  const ciStatus = useCiStatus();
   const { passed, total, passRate } = getTestSuiteTotals();
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 5000);
-
-    fetch(QA_PROFILE.ciRunsApiUrl, {
-      signal: controller.signal,
-      headers: { Accept: 'application/vnd.github+json' },
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        const latest = data?.workflow_runs?.[0];
-        if (!latest || typeof latest.html_url !== 'string') return;
-        const raw = String(latest.conclusion || '').toLowerCase();
-        const conclusion: CiRunStatus['conclusion'] =
-          raw === 'success'
-            ? 'success'
-            : raw === 'failure'
-              ? 'failure'
-              : raw === 'cancelled'
-                ? 'cancelled'
-                : 'other';
-        setCiStatus({
-          conclusion,
-          htmlUrl: latest.html_url,
-          runNumber: Number(latest.run_number) || 0,
-          updatedAt: String(latest.updated_at || ''),
-        });
-      })
-      .catch(() => {
-        // Offline, rate-limited, or aborted: keep verified static suite totals.
-      })
-      .finally(() => {
-        window.clearTimeout(timeoutId);
-      });
-
-    return () => {
-      window.clearTimeout(timeoutId);
-      controller.abort();
-    };
-  }, []);
 
   const badgeHref = ciStatus?.htmlUrl ?? QA_PROFILE.ciWorkflowUrl;
   const isFailure = ciStatus?.conclusion === 'failure';
