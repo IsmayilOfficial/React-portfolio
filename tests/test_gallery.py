@@ -86,7 +86,7 @@ def test_gallery_qa_features_and_contact_draft(page, app_base_url: str) -> None:
 
     expect(pg.get_by_text("Your email draft is ready")).to_be_visible()
     mailto = pg.get_by_role("link", name="Open Email Draft").get_attribute("href") or ""
-    assert mailto.startswith("mailto:ismayil.tahmazov@example.com")
+    assert mailto.startswith("mailto:ithelpdesk20132022@gmail.com")
     assert "Leyla" in mailto
     expect(pg.get_by_role("button", name="Copy Message")).to_be_visible()
 

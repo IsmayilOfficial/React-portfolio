@@ -43,8 +43,8 @@ export const QA_PROFILE = {
   ciWorkflowUrl: 'https://github.com/IsmayilOfficial/React-portfolio/actions/workflows/ci.yml',
   ciRunsApiUrl:
     'https://api.github.com/repos/IsmayilOfficial/React-portfolio/actions/workflows/ci.yml/runs?per_page=1&status=completed',
-  contactEmail: 'ismayil.tahmazov@example.com',
-  contactHref: 'mailto:ismayil.tahmazov@example.com',
+  contactEmail: 'ithelpdesk20132022@gmail.com',
+  contactHref: 'mailto:ithelpdesk20132022@gmail.com',
   contactLabel: 'Contact',
 };
 

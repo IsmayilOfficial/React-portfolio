@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { PORTFOLIO_PROJECTS, PortfolioProject, TOPIC_GROUPS, TopicGroup } from './data/projects';
-import { QA_PROFILE } from './data/qaAudit';
+import { AUDIT_BUGS, getTestSuiteTotals, QA_PROFILE } from './data/qaAudit';
 import { filterProjects, getAdjacentProject } from './utils/filterProjects';
+import { useCiStatus } from './hooks/useCiStatus';
 import { PortfolioHeader } from './components/PortfolioHeader';
 import { ProjectCard } from './components/ProjectCard';
 import { ProjectRunnerModal } from './components/ProjectRunnerModal';
@@ -22,6 +23,13 @@ export function App() {
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const [selectedProject, setSelectedProject] =
     useState<PortfolioProject | null>(getInitialProject);
+  const ciStatus = useCiStatus();
+  const { passed: suitePassed, total: suiteTotal, passRate: suitePassRate } =
+    getTestSuiteTotals();
+  const criticalCount = useMemo(
+    () => AUDIT_BUGS.filter((bug) => bug.severity === 'Critical').length,
+    []
+  );
 
   const filteredProjects = useMemo(
     () => filterProjects(PORTFOLIO_PROJECTS, activeGroup, searchQuery),
@@ -86,6 +94,70 @@ export function App() {
             states, accessibility, and mobile responsiveness—backed by a Python, Playwright,
             and Pytest end-to-end test suite in CI.
           </p>
+        </section>
+
+        <section
+          aria-label="Key QA metrics"
+          data-testid="hero-kpi-strip"
+          className="mt-8 grid grid-cols-2 overflow-hidden rounded-xl border border-zinc-200 bg-white sm:grid-cols-4"
+        >
+          <div className="border-b border-r border-zinc-100 px-4 py-3.5 sm:border-b-0 sm:px-5 sm:py-4">
+            <p className="font-mono-num text-2xl font-bold tracking-tight text-zinc-900">
+              {PORTFOLIO_PROJECTS.length}
+            </p>
+            <p className="mt-0.5 text-xs text-zinc-500">Apps audited &amp; live</p>
+          </div>
+          <a
+            href="#how-i-test"
+            className="border-b border-zinc-100 px-4 py-3.5 transition-colors hover:bg-zinc-50 sm:border-b-0 sm:border-r sm:px-5 sm:py-4"
+          >
+            <p className="font-mono-num text-2xl font-bold tracking-tight text-zinc-900">
+              {AUDIT_BUGS.length}
+            </p>
+            <p className="mt-0.5 text-xs text-zinc-500">
+              Defects fixed ({criticalCount} critical)
+            </p>
+          </a>
+          <a
+            href="#how-i-test"
+            className="border-r border-zinc-100 px-4 py-3.5 transition-colors hover:bg-zinc-50 sm:px-5 sm:py-4"
+          >
+            <p className="font-mono-num text-2xl font-bold tracking-tight text-emerald-700">
+              {suitePassed}/{suiteTotal}
+            </p>
+            <p className="mt-0.5 text-xs text-zinc-500">
+              Automated checks ({suitePassRate}%)
+            </p>
+          </a>
+          <a
+            href={ciStatus?.htmlUrl ?? QA_PROFILE.ciWorkflowUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="px-4 py-3.5 transition-colors hover:bg-zinc-50 sm:px-5 sm:py-4"
+          >
+            <p
+              className={`font-mono-num text-2xl font-bold tracking-tight ${
+                ciStatus?.conclusion === 'failure'
+                  ? 'text-red-600'
+                  : ciStatus?.conclusion === 'success'
+                    ? 'text-emerald-700'
+                    : 'text-zinc-900'
+              }`}
+            >
+              {ciStatus
+                ? ciStatus.conclusion === 'success'
+                  ? 'Passing'
+                  : ciStatus.conclusion === 'failure'
+                    ? 'Failing'
+                    : 'Check'
+                : 'CI Live'}
+            </p>
+            <p className="mt-0.5 text-xs text-zinc-500">
+              {ciStatus?.runNumber
+                ? `GitHub Actions run #${ciStatus.runNumber}`
+                : 'GitHub Actions workflow'}
+            </p>
+          </a>
         </section>
 
         <section
@@ -189,9 +261,27 @@ export function App() {
       <footer className="border-t border-zinc-200 bg-white py-6">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 text-xs text-zinc-500">
           <span>
-            {QA_PROFILE.name} · {QA_PROFILE.role}
+            {QA_PROFILE.name} · {QA_PROFILE.role} · {QA_PROFILE.subtitle}
           </span>
-          <span>23 Interactive Projects · 30 Automated Checks</span>
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href={QA_PROFILE.contactHref}
+              className="hover:text-zinc-900 hover:underline"
+            >
+              {QA_PROFILE.contactEmail}
+            </a>
+            <a
+              href={QA_PROFILE.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-zinc-900 hover:underline"
+            >
+              GitHub
+            </a>
+            <span className="font-mono-num">
+              {PORTFOLIO_PROJECTS.length} Projects · {suiteTotal} Checks
+            </span>
+          </div>
         </div>
       </footer>
 
